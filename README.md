@@ -4,11 +4,12 @@
 
 **Real ships in metres, each with its facts and where every figure is from. / 実寸の3Dの船と、出典のあるデータ。単位はメートルです。**
 
-Large cruise liners, the Titanic, a ferry, the ships that rocket stages land on, and the ships that fetch them: 33 ships as 3D models for three.js. One call brings a ship in, floats it at its own depth and turns its lights on for the night. The facts have no dependencies; `three` is needed only to load a ship.
+Large cruise liners, the Titanic, a ferry, the ships that rocket stages land on, and the ships that fetch them: 33 ships as 3D models for three.js. One call brings a ship in, with lights for the night. The facts have no dependencies; `three` is needed only to load a ship.
 
-大型クルーズ客船、タイタニック、フェリー、ロケットが着地する船、ロケットや宇宙船を回収する船など、33隻を three.js 用の3Dモデルにしました。1回の呼び出しで船を読み込み、正しい深さで水に浮かべ、夜には明かりをつけられます。データだけなら、ほかのパッケージには依存しません。船を読み込むときだけ `three` が必要です。
+大型クルーズ客船、タイタニック、フェリー、ロケットが着地する船、ロケットや宇宙船を回収する船など、33隻を three.js 用の3Dモデルにしました。1回の呼び出しで船を読み込み、夜には明かりをつけられます。データだけなら、ほかのパッケージには依存しません。船を読み込むときだけ `three` が必要です。
 
 [![CI](https://github.com/johnmorrisdotca/fune-ships/actions/workflows/ci.yml/badge.svg)](https://github.com/johnmorrisdotca/fune-ships/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@johnmorrisdotca/fune-ships?color=2f5d4a)](https://www.npmjs.com/package/@johnmorrisdotca/fune-ships)
 [![licence](https://img.shields.io/badge/licence-MIT-2f5d4a)](LICENSE)
 ![dependencies](https://img.shields.io/badge/dependencies-0-2f5d4a)
 ![TypeScript](https://img.shields.io/badge/TypeScript-types%20included-2f5d4a)
@@ -201,14 +202,6 @@ The address takes `ship`, `view`, `night` and `lang`.
 
 ## Examples / 使用例
 
-### The length of each / それぞれの長さ
-
-```js
-import { SHIPS } from "@johnmorrisdotca/fune-ships";
-
-for (const { name, sizes } of SHIPS) console.log(name, sizes["Hull length"].value);
-```
-
 ### A figure and its source / 数字とその出典
 
 ```js
@@ -312,7 +305,7 @@ A screen reader cannot see into a canvas, so give it `role="img"` and a label. `
 
 ## Browser support / 対応ブラウザー
 
-Any current browser with WebGL 2, and three.js 0.170 or later. Node 22 or later for scripts.
+Any current browser with WebGL 2, three.js 0.170 or later, and Node 22 or later for scripts.
 
 WebGL 2 に対応した最近のブラウザーと、three.js 0.170 以上が必要です。スクリプトで使う場合は Node 22 以上が必要です。
 
@@ -366,7 +359,7 @@ Fune Ships は、同じサイトのために作られた小さなパッケージ
 | <img src="https://johnmorrisdotca.github.io/kazoku-ui/cards/chizu.webp" width="40" align="middle" alt=""> **[Chizu](https://github.com/johnmorrisdotca/chizu)** 地図 | Maps of the world and its regions<br>世界と各地域の地図 | ![version](https://johnmorrisdotca.github.io/kazoku-ui/numbers/chizu-v.svg) | ![downloads](https://johnmorrisdotca.github.io/kazoku-ui/numbers/chizu-d.svg) |
 | <img src="https://johnmorrisdotca.github.io/kazoku-ui/cards/dougu-sports.webp" width="40" align="middle" alt=""> **[Dougu Sports](https://github.com/johnmorrisdotca/dougu-sports)** 道具 | Sports emblems and gear as SVG<br>SVG のスポーツのエンブレムと用具 | ![version](https://johnmorrisdotca.github.io/kazoku-ui/numbers/dougu-sports-v.svg) | ![downloads](https://johnmorrisdotca.github.io/kazoku-ui/numbers/dougu-sports-d.svg) |
 | <img src="https://johnmorrisdotca.github.io/kazoku-ui/cards/fuda-cards.webp" width="40" align="middle" alt=""> **[Fuda Cards](https://github.com/johnmorrisdotca/fuda-cards)** 札 | Frames for collectible cards<br>コレクション用のカード枠 | ![version](https://johnmorrisdotca.github.io/kazoku-ui/numbers/fuda-cards-v.svg) | ![downloads](https://johnmorrisdotca.github.io/kazoku-ui/numbers/fuda-cards-d.svg) |
-| <img src="https://johnmorrisdotca.github.io/kazoku-ui/cards/fune-ships.webp" width="40" align="middle" alt=""> **[Fune Ships](https://github.com/johnmorrisdotca/fune-ships)** 船 | Real ships in 3D. Not on npm yet.<br>3Dの本物の船。npm ではまだ公開していません。 |  |  |
+| <img src="https://johnmorrisdotca.github.io/kazoku-ui/cards/fune-ships.webp" width="40" align="middle" alt=""> **[Fune Ships](https://github.com/johnmorrisdotca/fune-ships)** 船 | Real ships in 3D<br>3Dの本物の船 | ![version](https://johnmorrisdotca.github.io/kazoku-ui/numbers/fune-ships-v.svg) | ![downloads](https://johnmorrisdotca.github.io/kazoku-ui/numbers/fune-ships-d.svg) |
 | <img src="https://johnmorrisdotca.github.io/kazoku-ui/cards/hako-devices.webp" width="40" align="middle" alt=""> **[Hako Devices](https://github.com/johnmorrisdotca/hako-devices)** 箱 | Computer, phone and console drawings<br>コンピューター、携帯電話、ゲーム機の図 | ![version](https://johnmorrisdotca.github.io/kazoku-ui/numbers/hako-devices-v.svg) | ![downloads](https://johnmorrisdotca.github.io/kazoku-ui/numbers/hako-devices-d.svg) |
 | <img src="https://johnmorrisdotca.github.io/kazoku-ui/cards/hata.webp" width="40" align="middle" alt=""> **[Hata](https://github.com/johnmorrisdotca/hata)** 旗 | Flags as SVG<br>SVG の旗 | ![version](https://johnmorrisdotca.github.io/kazoku-ui/numbers/hata-v.svg) | ![downloads](https://johnmorrisdotca.github.io/kazoku-ui/numbers/hata-d.svg) |
 | <img src="https://johnmorrisdotca.github.io/kazoku-ui/cards/hito-people.webp" width="40" align="middle" alt=""> **[Hito People](https://github.com/johnmorrisdotca/hito-people)** 人 | Moving 3D people, crowds, swimmers and divers. Not on npm yet.<br>動く3Dの人、群衆、泳ぐ人、ダイバー。npm ではまだ公開していません。 |  |  |

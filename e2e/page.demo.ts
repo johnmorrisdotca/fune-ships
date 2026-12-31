@@ -98,8 +98,8 @@ for (const theme of ["light", "dark"] as const)
       await page.emulateMedia({ colorScheme: theme });
       await page.goto(path);
       if (path === "/gabriella/") await shows(page, "gabriella");
-      // The guides' pages are built by kazoku-ui; there a long code block cannot be reached with the keyboard yet, which is to be fixed in kazoku-ui.
-      const found = await new AxeBuilder({ page }).disableRules(path === "/docs/" ? ["scrollable-region-focusable"] : []).analyze();
+      if (path === "/docs/") await page.waitForLoadState("networkidle"); // its script makes long code boxes reachable by keyboard
+      const found = await new AxeBuilder({ page }).analyze();
       expect(found.violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target).join(" | ")}`)).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });

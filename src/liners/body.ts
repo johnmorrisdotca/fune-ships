@@ -1,6 +1,7 @@
 // The parts every liner has under its open decks: the hull, the rows of cabins, the bridge and the lifeboats.
-import type { Mat } from "./materials.ts";
+
 import { clamp, type Mesh, mix, type P2, type rng, smooth, steps, type V3 } from "./kit.ts";
+import type { Mat } from "./materials.ts";
 
 type Rng = ReturnType<typeof rng>;
 export interface Hull {

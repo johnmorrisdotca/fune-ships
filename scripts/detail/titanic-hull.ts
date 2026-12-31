@@ -1,8 +1,8 @@
 // The Titanic's hull, stern and screws.
 import { half, PAINT, PORTHOLES, shell, unlift } from "../../src/model/titanicplan.ts";
 import { chance, type Finish, type Part, shade, type V3 } from "./kit.ts";
-import { B, HULL, C, GOLD, LINE, type P2, PROP, RED, SIDES, WHITE, WOOD, clamp, mix, pane, skin, spread, steps } from "./titanic-parts.ts";
 import { pairs } from "./titanic-decks.ts";
+import { B, C, clamp, GOLD, HULL, LINE, mix, type P2, PROP, pane, RED, SIDES, skin, spread, steps, WHITE, WOOD } from "./titanic-parts.ts";
 
 export function hull(part: Part): void {
   const us = [0, 0.0004, 0.001, 0.002, 0.0035, 0.0055, 0.008, 0.011, 0.015, 0.02, 0.026, ...steps(86, 0.034, 0.97), 0.978, 0.985, 0.991, 0.996, 1];

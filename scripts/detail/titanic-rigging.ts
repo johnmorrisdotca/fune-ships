@@ -1,8 +1,8 @@
 // The Titanic's funnels, masts and rigging.
 import { FUNNELS, half, sheerAt } from "../../src/model/titanicplan.ts";
 import { chance, type Part, shade, type V3 } from "./kit.ts";
-import { A, B, BOAT, BRASS, BUFF, DARK, LINE, MAST, SIDES, TOP, WHITE, WOOD, clamp, mix, skin, spread, steps, wire } from "./titanic-parts.ts";
 import { pairs } from "./titanic-decks.ts";
+import { A, B, BOAT, BRASS, BUFF, clamp, DARK, LINE, MAST, mix, SIDES, skin, spread, steps, TOP, WHITE, WOOD, wire } from "./titanic-parts.ts";
 
 export function funnels(part: Part): void {
   const foot = 31.35;

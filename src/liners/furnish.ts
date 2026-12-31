@@ -1,7 +1,7 @@
 // Fills what is left of the open decks. Everything a ship needs is drawn first; this then looks where bare teak lies under the open sky, and sets out loungers, parasols and tables there, with room to walk between them.
 import type { Mesh, rng } from "./kit.ts";
-import { loungers, tables, umbrella } from "./tops.ts";
 import type { Mat } from "./materials.ts";
+import { loungers, tables, umbrella } from "./tops.ts";
 
 const CELL = 0.5;
 export function furnish(m: Mesh, r: ReturnType<typeof rng>, o: { from: number; x0: number; x1: number; cloth?: Mat; shade?: readonly [Mat, Mat]; full?: number }) {

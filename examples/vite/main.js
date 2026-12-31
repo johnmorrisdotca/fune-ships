@@ -1,3 +1,3 @@
-import { start } from './ship.js';
+import { start } from "./ship.js";
 
-start(document.querySelector('canvas'));
+start(document.querySelector("canvas"));

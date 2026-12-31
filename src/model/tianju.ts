@@ -1,15 +1,25 @@
 // Tianju, a Chinese ship for a rocket stage to land on: a wide clear deck between two rows of blast walls, and a tall house at the bow. Its lengths, widths and depth are sourced; everything else is measured from two photographs, one of each side.
 // Its stern was not finished in the one photograph of it, and is drawn plain. No name, mark or logo is drawn. The part's axis is the middle of the ship, y = 0 is the keel, +x is the bow and +z the starboard side.
 import { bars, rails } from "./chinaships.ts";
-import { cyl, pipe, slab, span } from "./solids.ts";
 import type { MaterialName } from "./materials.ts";
 import type { Piece, Vec3 } from "./pieces.ts";
 import { bow, mix, over, skins } from "./recoveryship.ts";
+import { cyl, pipe, slab, span } from "./solids.ts";
 
 type Point = readonly [number, number];
 type Line = readonly Point[];
 const SIDES = [1, -1] as const;
 
+/**
+ * The size of Tianju, in metres. `top` is the top of the mast over the keel.
+ *
+ * @example
+ * ```ts
+ * import { TIANJU } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(TIANJU.length); // metres
+ * ```
+ */
 export const TIANJU = { length: 140, beam: 40, deckWidth: 52, depth: 9.6, top: 44.7 };
 const D = TIANJU.depth;
 const FORE = TIANJU.length / 2;
@@ -246,4 +256,15 @@ function gear(): Piece[] {
   return out;
 }
 
+/**
+ * Tianju, a landing ship that sails under its own power.
+ *
+ * @returns the pieces: metres, the keel at y = 0, the bow towards +x and starboard towards +z
+ * @example
+ * ```ts
+ * import { meshOf, tianju } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(meshOf(tianju()).size); // how many materials
+ * ```
+ */
 export const tianju = (): Piece[] => [...hull(), ...deck(), ...house(), ...gear()];

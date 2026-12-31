@@ -1,6 +1,7 @@
 // What stands on the open decks: pools, slides, coasters, race tracks, courts, gardens, funnels, domes and the people round them. Each is placed by its middle, on a deck whose height is `y`.
-import type { Mat } from "./materials.ts";
+
 import { clamp, helix, type Mesh, mix, oval, type P2, rect, type rng, spline, steps, TAU, type V3 } from "./kit.ts";
+import type { Mat } from "./materials.ts";
 
 export type Rng = ReturnType<typeof rng>;
 const CLOTHES: readonly Mat[] = ["red", "blue", "white", "yellow", "teal", "pink", "purple", "orange", "dark", "lime"];

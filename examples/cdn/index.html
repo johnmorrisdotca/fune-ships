@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Titanic from a CDN</title>
+  </head>
+  <body>
+    <canvas id="ship" width="480" height="288"></canvas>
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/",
+        "@johnmorrisdotca/fune-ships/three": "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/fune-ships@0/dist/three.js"
+      }
+    }
+    </script>
+    <script type="module">
+    import { loadShip } from "@johnmorrisdotca/fune-ships/three";
+    import * as THREE from "three";
+
+    async function start(canvas) {
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(32, canvas.width / canvas.height, 1, 2690);
+      renderer.setSize(canvas.width, canvas.height, false);
+      camera.position.set(215, 65, 269); // metres
+      camera.lookAt(0, 0, 0);
+      const sun = new THREE.DirectionalLight("#fff3de", 3);
+      sun.position.set(2, 3, 2);
+      scene.add(sun, new THREE.HemisphereLight("#dfeeff", "#555566", 2));
+      const ship = await loadShip("titanic");
+      ship.root.position.y = -ship.water; // the sea is at 0, 10.54 m over the keel
+      scene.add(ship.root);
+      renderer.render(scene, camera);
+      return () => {
+        ship.dispose();
+        renderer.dispose();
+      };
+    }
+    start(document.getElementById("ship"));
+    </script>
+  </body>
+</html>

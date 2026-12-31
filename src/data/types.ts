@@ -1,7 +1,17 @@
 // What the package says of a ship. A figure with no source is blank, never estimated.
 import type { SourceId } from "./sources.ts";
 
-/** A number or a text with where it came from. A figure with no source is blank: its value and its source are null. */
+/**
+ * A number or a text with where it came from. A figure with no source is blank: its value and its source are null.
+ *
+ * @example
+ * ```ts
+ * import { type Figure, shipOf } from "@johnmorrisdotca/fune-ships";
+ *
+ * const length: Figure = shipOf("titanic").sizes["Hull length"];
+ * console.log(length.value, length.source);
+ * ```
+ */
 export interface Figure<T = number> {
   value: T | null;
   source: SourceId | null;
@@ -12,11 +22,42 @@ export interface Figure<T = number> {
   others?: readonly { value: T; source: SourceId; note: string }[];
 }
 
-/** landing: a rocket stage lands on it. recovery: it catches, fetches or carries spacecraft. cruise: a cruise ship. liner: an ocean liner. ferry: a car ferry. */
+/**
+ * What a ship is for: `landing`, a rocket stage lands on it; `recovery`, it catches, fetches or carries spacecraft; `cruise`, a cruise ship; `liner`, an ocean liner; `ferry`, a car ferry.
+ *
+ * @example
+ * ```ts
+ * import { type ShipKind, shipsOf } from "@johnmorrisdotca/fune-ships";
+ *
+ * const kind: ShipKind = "landing";
+ * console.log(shipsOf(kind).length); // 9
+ * ```
+ */
 export type ShipKind = "landing" | "recovery" | "cruise" | "liner" | "ferry";
-/** A text in English and in Japanese. */
+/**
+ * A text in English and in Japanese.
+ *
+ * @example
+ * ```ts
+ * import { shipOf, type Words } from "@johnmorrisdotca/fune-ships";
+ *
+ * const about: Words = shipOf("titanic").about;
+ * console.log(about[0], about[1]);
+ * ```
+ */
 export type Words = readonly [en: string, ja: string];
 
+/**
+ * What the package says of a ship: its names, its sizes in metres, when it first sailed, and what its model is made from.
+ *
+ * @example
+ * ```ts
+ * import { type ShipFacts, SHIPS } from "@johnmorrisdotca/fune-ships";
+ *
+ * const longest: ShipFacts[] = SHIPS.filter(({ sizes }) => (sizes["Hull length"].value ?? 0) > 360);
+ * console.log(longest.map(({ name }) => name));
+ * ```
+ */
 export interface ShipFacts {
   id: string;
   kind: ShipKind;

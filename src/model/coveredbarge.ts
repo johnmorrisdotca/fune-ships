@@ -1,15 +1,25 @@
 // You'll Thank Me Later, the barge that takes Starships and boosters from Texas to Florida under a white cover. Its length and width are sourced; the cover and the rest are measured from two photographs at once, one from each side. Its stern is known only from a distant photograph, as one dark wall.
 // No name or mark is drawn. The part's axis is the middle of the barge, y = 0 is the keel, +x is the bow and +z the starboard side.
 import { beam } from "./droneship.ts";
-import { cyl, span } from "./solids.ts";
 import type { MaterialName } from "./materials.ts";
 import type { Frame, Piece } from "./pieces.ts";
+import { cyl, span } from "./solids.ts";
 
 type Point = readonly [number, number];
 const SIDES = [1, -1] as const;
 const DEPTH = 4.88;
 /** Heights are measured from the water, 3.74 m under the deck. */
 const WATER = DEPTH - 3.74;
+/**
+ * The size of You'll Thank Me Later, in metres. `top` is the top of its cover over the keel.
+ *
+ * @example
+ * ```ts
+ * import { COVERED_BARGE } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(COVERED_BARGE.length); // metres
+ * ```
+ */
 export const COVERED_BARGE = { length: 79.25, beam: 21.95, top: WATER + 20.6 };
 const L = COVERED_BARGE.length / 2;
 const W = COVERED_BARGE.beam / 2;
@@ -30,6 +40,17 @@ const hull = (material: MaterialName, y0: number, y1: number): Piece => {
   return { kind: "plate", material, frame: { o: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] }, outline: [[-L, y0], [bow(y0), y0], ...top, [-L, y1]], thickness: W * 2, plain: material === "ship-red" };
 };
 
+/**
+ * You'll Thank Me Later, the barge with a white cover.
+ *
+ * @returns the pieces: metres, the keel at y = 0, the bow towards +x and starboard towards +z
+ * @example
+ * ```ts
+ * import { coveredBarge, meshOf } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(meshOf(coveredBarge()).size); // how many materials
+ * ```
+ */
 export function coveredBarge(): Piece[] {
   const out: Piece[] = [
     hull("ship-red", 0, WATER + 0.1),

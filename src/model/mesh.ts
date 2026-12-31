@@ -2,12 +2,33 @@
 import type { MaterialName } from "./materials.ts";
 import { type Lathe, type Piece, type Plate, pointOf, type Vec3 } from "./pieces.ts";
 
-/** The triangles of one material: points and normals as x, y, z, and the corners of each triangle. */
+/**
+ * The triangles of one material: points and normals as x, y, z, and the corners of each triangle.
+ *
+ * @example
+ * ```ts
+ * import { type Bucket, meshOf, piecesOf } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * const parts: Bucket[] = [...meshOf(piecesOf("bob")).values()];
+ * console.log(parts[0].i.length / 3); // triangles of the first material
+ * ```
+ */
 export interface Bucket {
   p: number[];
   n: number[];
   i: number[];
 }
+/**
+ * The triangles of a ship, by the name of their material.
+ *
+ * @example
+ * ```ts
+ * import { boundsOf, type Buckets, meshOf, piecesOf } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * const ship: Buckets = meshOf(piecesOf("bob"));
+ * console.log(boundsOf(ship).max);
+ * ```
+ */
 export type Buckets<Name extends string = string> = ReadonlyMap<Name, Bucket>;
 
 const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -93,7 +114,18 @@ function plate(of: (material: MaterialName) => Bucket, { material, top, frame, o
   }
 }
 
-/** The triangles of some pieces, by material. What only a drawing shows is left out. */
+/**
+ * The triangles of some pieces, by material. What only a drawing shows is left out.
+ *
+ * @param pieces - the pieces of a ship
+ * @returns the triangles of each material, by its name
+ * @example
+ * ```ts
+ * import { meshOf, piecesOf } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * for (const [material, { i }] of meshOf(piecesOf("bob"))) console.log(material, i.length / 3);
+ * ```
+ */
 export function meshOf(pieces: readonly Piece[]): Map<MaterialName, Bucket> {
   const buckets = new Map<MaterialName, Bucket>();
   const of = (material: MaterialName): Bucket => {
@@ -112,7 +144,19 @@ export function meshOf(pieces: readonly Piece[]): Map<MaterialName, Bucket> {
   return buckets;
 }
 
-/** The box that some triangles fill. */
+/**
+ * The box that some triangles fill.
+ *
+ * @param buckets - the triangles, by material
+ * @returns the box's lowest and highest corner
+ * @example
+ * ```ts
+ * import { boundsOf, meshOf, piecesOf } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * const { min, max } = boundsOf(meshOf(piecesOf("titanic")));
+ * console.log(max[0] - min[0]); // its length in metres
+ * ```
+ */
 export function boundsOf(buckets: Buckets): { min: Vec3; max: Vec3 } {
   const min: Vec3 = [Infinity, Infinity, Infinity];
   const max: Vec3 = [-Infinity, -Infinity, -Infinity];

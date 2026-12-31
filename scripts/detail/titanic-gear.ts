@@ -1,8 +1,8 @@
 // The Titanic's boats, cranes and deck gear.
 import { BOATS, half, shell } from "../../src/model/titanicplan.ts";
 import { chance, type Part, shade, type V3 } from "./kit.ts";
-import { A, B, BOAT, BRASS, C, DARK, type P2, SIDES, TEAK, WHITE, WOOD, bench, bollard, box, capstan, cowl, deck, house, mix, rail, skin, spread, steps, wire } from "./titanic-parts.ts";
 import { pairs, winch } from "./titanic-decks.ts";
+import { A, B, BOAT, BRASS, bench, bollard, box, C, capstan, cowl, DARK, deck, house, mix, type P2, rail, SIDES, skin, spread, steps, TEAK, WHITE, WOOD, wire } from "./titanic-parts.ts";
 
 function lifeboat(part: Part, x: number, y: number, z: number, long: number, beam: number, deep: number, covered = true): void {
   const ts = steps(12, -1, 1);

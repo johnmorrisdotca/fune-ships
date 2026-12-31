@@ -1,142 +1,248 @@
-import "@johnmorrisdotca/kazoku-ui/page-frame/define";
-import "@johnmorrisdotca/kazoku-ui/language-picker/define";
-import "@johnmorrisdotca/kazoku-ui/theme-switch/define";
 import "@johnmorrisdotca/kazoku-ui/embed-panel/define";
-import type { EmbedPanelElement } from "@johnmorrisdotca/kazoku-ui/embed-panel/element";
-import { CREDITS, type Figure, hasFar, SOURCES, type ShipKind, shipOf, shipsOf } from "../src/index.ts";
-import { choiceFrom } from "./choice.ts";
-import { address, snippet } from "./snippets.ts";
-import { Stage, VIEWS, type View } from "./stage.ts";
-import { both, FIGURES, KINDS, type Language, nameOf, say, VIEW_NAMES } from "./words.ts";
+import "@johnmorrisdotca/kazoku-ui/view-controls/define";
+import { type Figure, hasFar, CREDITS as MAKERS, SHIPS, type Ship, type ShipId, SOURCES, shipOf } from "../src/index.ts";
+import { setAssetBase } from "../src/three.ts";
+import { embedCode, importLines, readChoice, type View, writeChoice } from "./code.ts";
+import { filterBar } from "./filters.ts";
+import { type Look, Stage, VIEWS } from "./stage.ts";
+import { BRIEFS_JA, type Language, lengthOf, nameOf, SIZES, WORDS, type Word } from "./words.ts";
 
-const find = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const language = (): Language => (document.documentElement.lang.startsWith("ja") ? "ja" : "en");
-const box = find("stage");
-const stage = new Stage(box);
-const panel = find<EmbedPanelElement>("use");
-const choice = choiceFrom(location.search);
+declare const __VERSION__: string;
+declare const familyLanguage: (options: { id: string; words: typeof WORDS; onChange: (lang: Language) => void }) => { lang: Language };
 
-/** A row of buttons of which one is pressed. */
-function row<Name extends string>(id: string, names: readonly Name[], now: Name, label: (name: Name) => string, choose: (name: Name) => void) {
-  const held = find(id).querySelector(":focus") !== null;
-  find(id).replaceChildren(
-    ...names.map((name) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "fam-button";
-      button.dataset.name = name;
-      button.textContent = label(name);
-      button.setAttribute("aria-pressed", String(name === now));
-      button.addEventListener("click", () => {
-        choose(name);
-        void show();
-      });
-      return button;
-    }),
-  );
-  if (held) find(id).querySelector<HTMLElement>(`[data-name="${now}"]`)?.focus();
+const byId = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
+const element = <K extends keyof HTMLElementTagNameMap>(tag: K, properties: Partial<HTMLElementTagNameMap[K]> = {}): HTMLElementTagNameMap[K] => Object.assign(document.createElement(tag), properties);
+const press = (group: string, value: string): void => {
+  for (const button of document.querySelectorAll<HTMLButtonElement>(`#${group} button`)) button.setAttribute("aria-pressed", String(button.dataset.value === value));
+};
+const onPress = (group: string, run: (value: string) => void): void => {
+  for (const button of document.querySelectorAll<HTMLButtonElement>(`#${group} button`)) button.addEventListener("click", () => run(button.dataset.value ?? ""));
+};
+
+// A ship has an address of its own, titanic/, and every page of the site can be opened under one.
+let choice = readChoice(location.search, location.pathname);
+let lang: Language = "en";
+const word = (key: Word): string => WORDS[lang][key];
+const metres = (value: number): string => `${value.toLocaleString(lang)} m`;
+
+// The window on the sea. Without WebGL the facts, the line-up and the code still work.
+setAssetBase(new URL("assets/", document.baseURI).href);
+const canvas = byId<HTMLCanvasElement>("scene");
+const controls = byId("turn") as HTMLElement & { set(next: Partial<Look>): void; state: Look };
+let stage: Stage | undefined;
+try {
+  stage = new Stage(canvas);
+} catch {
+  canvas.hidden = true;
+  byId("tools").hidden = true;
+  byId("no3d").hidden = false;
+}
+controls.addEventListener("kazoku-viewchange", (event) => {
+  const { yaw, tilt, zoom, panX, panY, reason } = (event as CustomEvent<Look & { reason: string }>).detail;
+  // Front and Centre lead back to the whole ship
+  const whole = reason === "front" || reason === "centre";
+  if (whole && choice.view !== "whole") {
+    choice.view = "whole";
+    press("views", "whole");
+    keepAddress();
+  }
+  stage?.turn({ yaw, tilt, zoom, panX, panY }, whole ? "whole" : undefined);
+});
+const turnTo = (view: View): void => {
+  const { at: _, ...look } = VIEWS[view];
+  stage?.turn(look, view);
+  controls.set(look);
+  press("views", view);
+};
+
+function keepAddress(): void {
+  const address = new URL(`${choice.ship}/`, document.baseURI);
+  address.search = location.search;
+  address.searchParams.delete("ship");
+  writeChoice(address.searchParams, choice);
+  history.replaceState(history.state, "", address);
 }
 
-function facts() {
-  const now = language();
+const link = (href: string, textContent: string): HTMLAnchorElement => element("a", { href, textContent });
+const row = (label: string, ...value: (Node | string)[]): HTMLElement => {
+  const line = element("div");
+  const dd = element("dd");
+  dd.append(...value);
+  line.append(element("dt", { textContent: label }), dd);
+  return line;
+};
+const sourceLink = (source: NonNullable<Figure["source"]>): HTMLAnchorElement => link(SOURCES[source].url, SOURCES[source].publisher);
+const dateOf = ({ value, brief }: Ship["first"]): string => {
+  const said = brief && (lang === "ja" ? BRIEFS_JA[brief] : brief);
+  return value === null ? (said ?? word("unknown")) : `${value}${said ? (lang === "ja" ? `（${said}）` : ` (${said})`) : ""}`;
+};
+/** Whose work a ship's model is, where it is not this package's own. */
+function credit(ship: Ship): HTMLElement[] {
+  const maker = MAKERS.find((one) => one.ship === ship.id);
+  if (!maker) return [];
+  return [row(word("credit"), link(maker.url, maker.title), ", ", link(maker.authorUrl, maker.author), ", ", link(maker.licenceUrl, maker.licence), lang === "ja" ? "（改変あり）" : ", changed")];
+}
+
+function facts(): void {
   const ship = shipOf(choice.ship);
-  const line = (label: string, { value, source, brief }: Figure<number> | Figure<string>, unit = "") => {
-    const tr = document.createElement("tr");
-    const [th, td, from] = [document.createElement("th"), document.createElement("td"), document.createElement("td")];
-    th.scope = "row";
-    th.textContent = label;
-    td.textContent = value === null ? say(now, "none") : `${typeof value === "number" ? value.toLocaleString(now) : value}${unit}${brief && now === "en" ? ` (${brief})` : ""}`;
-    if (source) {
-      const link = document.createElement("a");
-      link.href = SOURCES[source].url;
-      link.textContent = `${SOURCES[source].publisher}: ${SOURCES[source].title}`;
-      from.append(`${say(now, "source")} `, link);
-    }
-    tr.append(th, td, from);
-    return tr;
-  };
-  find("facts")
-    .querySelector("tbody")
-    ?.replaceChildren(
-      ...Object.entries(ship.sizes).filter(([name]) => name in FIGURES).map(([name, figure]) => line(both(now, FIGURES[name]), figure, " m")),
-      line(say(now, "first"), ship.first),
-    );
-  find("name").textContent = nameOf(now, ship);
-  find("about").textContent = both(now, ship.about);
-  find("note").textContent = ship.note;
-  find("note").hidden = now === "ja";
-  const credit = CREDITS.find((one) => one.ship === ship.id);
-  find("credit").hidden = !credit;
-  if (credit) {
-    const [work, licence] = [document.createElement("a"), document.createElement("a")];
-    Object.assign(work, { href: credit.url, textContent: credit.title });
-    Object.assign(licence, { href: credit.licenceUrl, textContent: credit.licence });
-    find("credit").replaceChildren(work, `, ${credit.author}, `, licence, now === "ja" ? "（改変あり）" : `. ${credit.changes}`);
-  }
+  byId("facts-name").textContent = nameOf(lang, ship);
+  byId("summary").textContent = `${metres(lengthOf(ship))} · ${word(ship.kind)}`;
+  byId("about").textContent = ship.about[lang === "ja" ? 1 : 0];
+  byId("note").textContent = lang === "ja" ? ship.noteJa : ship.note;
+  const sizes = Object.entries(ship.sizes).filter(([name]) => name in SIZES);
+  byId("facts").replaceChildren(
+    ...sizes.map(([name, { value, source }]) => row(word(SIZES[name]), ...(value === null || !source ? [word("unknown")] : [`${metres(value)} · `, sourceLink(source)]))),
+    row(word("first"), dateOf(ship.first), ...(ship.first.source ? [" · ", sourceLink(ship.first.source)] : [])),
+    ...credit(ship),
+  );
 }
 
-function write() {
-  const now = language();
-  const { kind } = shipOf(choice.ship);
-  row("kinds", Object.keys(KINDS) as ShipKind[], kind, (name) => both(now, KINDS[name]), (name) => {
-    if (name !== kind) choice.ship = shipsOf(name)[0].id;
-  });
-  row("ships", shipsOf(kind).map(({ id }) => id), choice.ship, (id) => nameOf(now, shipOf(id)), (id) => {
-    choice.ship = id;
-  });
-  row("views", Object.keys(VIEWS) as View[], choice.view, (name) => both(now, VIEW_NAMES[name]), (name) => {
-    choice.view = name;
-  });
-  for (const word of ["title", "use", "facts"] as const) find(`${word}-word`).textContent = say(now, word);
-  find("kinds").setAttribute("aria-label", say(now, "title"));
-  find("ships").setAttribute("aria-label", both(now, KINDS[kind]));
-  find("views").setAttribute("aria-label", say(now, "view"));
-  find("night").textContent = say(now, choice.night ? "day" : "night");
-  find("far").textContent = say(now, "far");
-  find("far").hidden = !hasFar(choice.ship);
-  find("far").setAttribute("aria-pressed", String(choice.detail === "far"));
-  box.setAttribute("aria-label", nameOf(now, shipOf(choice.ship)));
+function code(): void {
+  const lines = importLines(choice);
+  byId("import").textContent = lines;
+  byId("copy").setAttribute("data-family-copy", lines);
+}
+
+// The chooser: its cards scroll inside their own block, and the page stays where it is.
+const grid = byId("cards");
+const cards = [...grid.querySelectorAll<HTMLButtonElement>("button")];
+const cardById = new Map(cards.map((card) => [card.dataset.value, card]));
+let matches: Ship[] = [];
+const bringIntoView = (): void => {
+  const card = cardById.get(choice.ship);
+  if (!card || card.hidden || !grid.clientHeight) return;
+  if (card.offsetTop < grid.scrollTop || card.offsetTop + card.offsetHeight > grid.scrollTop + grid.clientHeight) grid.scrollTop = card.offsetTop - 3;
+};
+new ResizeObserver(bringIntoView).observe(grid);
+
+async function show(): Promise<void> {
+  const { ship } = choice;
+  if (!hasFar(ship)) choice.detail = "near";
+  for (const card of cards) card.setAttribute("aria-pressed", String(card.dataset.value === ship));
+  bringIntoView();
+  canvas.setAttribute("aria-label", nameOf(lang, shipOf(ship)));
+  byId("detail-label").hidden = byId("details-of").hidden = !hasFar(ship);
+  press("details-of", choice.detail);
+  press("lamps", choice.night ? "night" : "day");
   facts();
-  panel.update();
-}
-
-async function show() {
-  if (!hasFar(choice.ship)) choice.detail = "near";
-  const url = new URL(location.href);
-  const now = new URLSearchParams(address(choice));
-  for (const name of ["ship", "detail", "view", "night"]) {
-    const value = now.get(name);
-    if (value) url.searchParams.set(name, value);
-    else url.searchParams.delete(name);
-  }
-  history.replaceState(null, "", url);
-  write();
-  find("state").textContent = say(language(), "waiting");
-  const mine = address(choice);
+  code();
+  if (!stage) return;
+  const state = byId("state");
+  state.textContent = word("waiting");
+  state.hidden = false;
   try {
     if (!(await stage.show({ ...choice }))) return;
-    box.dataset.shows = mine;
-    find("state").textContent = say(language(), "turn");
+    canvas.dataset.shows = `${ship} ${choice.detail}`;
+    state.hidden = true;
   } catch {
-    find("state").textContent = say(language(), "failed");
+    state.textContent = word("failed");
   }
 }
 
-panel.generate = ({ kind, size }) => snippet(kind, choice, size, language());
-panel.preview = () => {
-  const picture = document.createElement("img");
-  picture.src = stage.picture();
-  picture.alt = nameOf(language(), shipOf(choice.ship));
-  picture.style.maxWidth = "100%";
-  return picture;
+for (const card of cards)
+  card.addEventListener("click", () => {
+    choice.ship = card.dataset.value as ShipId;
+    keepAddress();
+    void show();
+  });
+onPress("views", (value) => {
+  choice.view = value as View;
+  turnTo(choice.view);
+  keepAddress();
+});
+onPress("lamps", (value) => {
+  choice.night = value === "night";
+  keepAddress();
+  void show();
+});
+onPress("details-of", (value) => {
+  choice.detail = value === "far" ? "far" : "near";
+  keepAddress();
+  void show();
+});
+
+// The line-up: side views at one scale. The build wrote a row for each ship; here they are put in order and named.
+const rows = new Map([...document.querySelectorAll<HTMLElement>("#to-scale li")].map((one) => [one.dataset.value, one]));
+function lineup(): void {
+  const shown = matches.flatMap(({ id }) => rows.get(id) ?? []);
+  byId("to-scale").replaceChildren(...shown);
+  // the longest fills the width, so a list of small ships is drawn larger
+  const longest = Math.max(...matches.map(lengthOf), 1);
+  byId("lineup").style.setProperty("--longest", String(longest));
+  for (const ship of matches) {
+    const line = rows.get(ship.id);
+    line?.querySelector("strong")?.replaceChildren(nameOf(lang, ship));
+    line?.querySelector("span")?.replaceChildren(metres(lengthOf(ship)));
+  }
+}
+
+const bar = filterBar((results) => {
+  matches = results;
+  const visible = results.flatMap(({ id }) => cardById.get(id) ?? []);
+  for (const card of cards) card.hidden = !visible.includes(card);
+  grid.append(...visible);
+  grid.scrollTop = 0;
+  byId("chooser").hidden = byId("lineup").hidden = !results.length;
+  bringIntoView();
+  lineup();
+});
+document.addEventListener("family-tab", (event) => {
+  bar.place();
+  if ((event as CustomEvent<{ tab: string }>).detail.tab === "browse") keepAddress();
+});
+addEventListener(
+  "popstate",
+  () => {
+    choice = readChoice(location.search, location.pathname);
+    bar.restore();
+    turnTo(choice.view);
+    void show();
+  },
+  true,
+);
+
+function sources(): void {
+  byId("source-cards").replaceChildren(
+    ...SHIPS.map((ship) => {
+      const card = element("article", { className: "fam-panel" });
+      const list = element("dl");
+      const used = new Set([...Object.values(ship.sizes), ship.first, ...Object.values(ship.more)].flatMap(({ source }) => source ?? []));
+      const from = [...used].flatMap((source, i) => [...(i ? [element("br")] : []), link(SOURCES[source].url, `${SOURCES[source].publisher}: ${SOURCES[source].title}`)]);
+      list.append(row(word("madeFrom"), lang === "ja" ? ship.drawnFromJa : ship.drawnFrom), ...credit(ship), row(word("figures"), ...from));
+      card.append(element("h2", { textContent: nameOf(lang, ship) }), list);
+      return card;
+    }),
+  );
+}
+
+// The embed panel on the "use" tab.
+const panel = byId("panel") as HTMLElement & {
+  items: { id: string; label: string; group: string }[];
+  value: string;
+  credits: () => (string | { text: string; href: string })[] | string;
+  generate: (context: { kind: string; size: number; preview: boolean }) => string;
+  preview: (context: { kind: string; size: number }) => Node | undefined;
+  update(): void;
 };
-find("night").addEventListener("click", () => {
-  choice.night = !choice.night;
+const picked = (): ShipId => (panel.value || choice.ship) as ShipId;
+panel.generate = ({ kind, size, preview }) => embedCode(kind, { ...choice, ship: picked(), detail: "near" }, size, __VERSION__, lang, preview ? "" : undefined);
+panel.preview = ({ kind, size }) => (kind === "iframe" ? undefined : element("img", { src: `pictures/${picked()}.webp`, alt: nameOf(lang, shipOf(picked())), width: size, height: Math.round((size * 15) / 26) }));
+panel.credits = () => {
+  const maker = MAKERS.find((one) => one.ship === picked());
+  return maker ? [{ text: maker.title, href: maker.url }, ", ", { text: maker.author, href: maker.authorUrl }, ", ", { text: maker.licence, href: maker.licenceUrl }] : "Fune Ships (MIT)";
+};
+panel.addEventListener("kazoku-embedchange", () => panel.update());
+
+function words(next: Language): void {
+  lang = next;
+  for (const card of cards) card.querySelector(".card-name")?.replaceChildren(nameOf(lang, shipOf(card.dataset.value as ShipId)));
+  bar.language(lang);
+  panel.items = SHIPS.map((ship) => ({ id: ship.id, label: nameOf(lang, ship), group: word(ship.kind) }));
+  sources();
   void show();
-});
-find("far").addEventListener("click", () => {
-  choice.detail = choice.detail === "far" ? "near" : "far";
-  void show();
-});
-new MutationObserver(write).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-void show();
+}
+
+const language = familyLanguage({ id: "fune-ships", words: WORDS, onChange: words });
+turnTo(choice.view);
+words(language.lang);
+panel.value = choice.ship;

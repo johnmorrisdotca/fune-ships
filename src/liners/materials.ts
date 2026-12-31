@@ -1,7 +1,28 @@
 // The colours and finishes that the liners use, by name. Colours are sRGB. `glow` is how brightly a material shines when the ship's lights are on.
+/**
+ * A material of the liners. `glow` is how brightly it shines when the ship's lights are on.
+ *
+ * @example
+ * ```ts
+ * import { LINER_MATERIALS, type LinerMaterial } from "@johnmorrisdotca/fune-ships/liners";
+ *
+ * const white: LinerMaterial = LINER_MATERIALS.white;
+ * console.log(white.color, white.rough);
+ * ```
+ */
 export interface LinerMaterial { color: string; metal: number; rough: number; fill: "white" | "dark" | "metal" | "hull"; glow?: number; glowColor?: string; opacity?: number }
 const m = (color: string, rough = 0.55, metal = 0, fill: LinerMaterial["fill"] = "metal", extra: Partial<LinerMaterial> = {}): LinerMaterial => ({ color, metal, rough, fill, ...extra });
 
+/**
+ * The colours and finishes that the liners use, by name.
+ *
+ * @example
+ * ```ts
+ * import { LINER_MATERIALS } from "@johnmorrisdotca/fune-ships/liners";
+ *
+ * console.log(LINER_MATERIALS.white.color); // #eceeed
+ * ```
+ */
 export const LINER_MATERIALS = {
   white: m("#eceeed", 0.45, 0, "white"),
   shade: m("#c4c9cb", 0.6, 0, "white"),
@@ -67,4 +88,15 @@ export const LINER_MATERIALS = {
   "neon-violet": m("#a765d8", 0.4, 0, "metal", { glow: 1.5, glowColor: "#b04dff" }),
   "neon-blue": m("#3aa0f0", 0.3, 0, "metal", { glow: 2.4, glowColor: "#4fb4ff" }),
 } as const satisfies Readonly<Record<string, LinerMaterial>>;
+/**
+ * The name of a material in `LINER_MATERIALS`.
+ *
+ * @example
+ * ```ts
+ * import { LINER_MATERIALS, type Mat } from "@johnmorrisdotca/fune-ships/liners";
+ *
+ * const name: Mat = "white";
+ * console.log(LINER_MATERIALS[name].rough);
+ * ```
+ */
 export type Mat = keyof typeof LINER_MATERIALS;

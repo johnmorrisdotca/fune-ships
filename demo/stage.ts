@@ -1,29 +1,32 @@
 // The window that shows a ship on the sea. It draws only when something has changed and it can be seen, so at rest it asks nothing of the machine.
 import { ACESFilmicToneMapping, Color, DataTexture, DirectionalLight, Fog, HemisphereLight, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, Vector2, Vector3, WebGLRenderer, type WebGLRenderTarget } from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Sky } from "three/addons/objects/Sky.js";
-import type { Detail, ShipId } from "../src/index.ts";
 import { loadShip, type ShipModel } from "../src/three.ts";
-import { modelUrl } from "./models.ts";
+import type { Choice, View } from "./code.ts";
 
-/** Where the camera stands and what it looks at, in lengths of the ship over the water. */
-export const VIEWS = {
-  whole: { from: [0.66, 0.2, 0.8], to: [0.03, 0.04, 0] },
-  side: { from: [0, 0.07, 1.8], to: [0, 0.07, 0] },
-  bow: { from: [0.98, 0.26, -0.42], to: [0.18, 0.06, 0] },
-  stern: { from: [-0.98, 0.28, 0.44], to: [-0.2, 0.07, 0] },
-  decks: { from: [-0.08, 0.5, 0.5], to: [-0.03, 0.1, 0] },
-  above: { from: [0, 1.75, 0.002], to: [0, 0, 0] },
-} as const satisfies Record<string, { from: readonly number[]; to: readonly number[] }>;
-export type View = keyof typeof VIEWS;
-export const isView = (name: string | null): name is View => name !== null && name in VIEWS;
-
-export interface Choice {
-  ship: ShipId;
-  detail: Detail;
-  view: View;
-  night: boolean;
+/** The view as `kazoku-view-controls` tells it: degrees turned and tipped, the zoom, and the move in pixels. */
+export interface Look {
+  yaw: number;
+  tilt: number;
+  zoom: number;
+  panX: number;
+  panY: number;
 }
+
+/** Where the camera stands with nothing turned: degrees round from the ship's side towards the bow, and degrees over the water. */
+const [ROUND, OVER] = [38, 10];
+/** The lens's angle, and how far off a ship is seen whole, in its own lengths. */
+const [LENS, WHOLE] = [32, 1.22];
+
+/** Each named view: how the controls stand, and the point of the ship that is looked at, in its lengths from the middle and over the water. */
+export const VIEWS: Readonly<Record<View, Look & { at: readonly [along: number, up: number] }>> = {
+  whole: { yaw: 0, tilt: 0, zoom: 1, panX: 0, panY: 0, at: [0, 0.045] },
+  side: { yaw: ROUND, tilt: OVER - 2, zoom: 1, panX: 0, panY: 0, at: [0, 0.06] },
+  bow: { yaw: -28, tilt: -4, zoom: 1.7, panX: 0, panY: 0, at: [0.24, 0.055] },
+  stern: { yaw: 102, tilt: -6, zoom: 1.7, panX: 0, panY: 0, at: [-0.24, 0.055] },
+  decks: { yaw: 12, tilt: -32, zoom: 1.6, panX: 0, panY: 0, at: [-0.02, 0.08] },
+  above: { yaw: ROUND, tilt: -78, zoom: 1, panX: 0, panY: 0, at: [0, 0] },
+};
 
 /** Small waves for the sea, as a picture of slopes that repeats. */
 function waves(): DataTexture {
@@ -50,11 +53,10 @@ function waves(): DataTexture {
 }
 
 export class Stage {
-  private readonly box: HTMLElement;
-  private readonly renderer = new WebGLRenderer({ antialias: true, powerPreference: "low-power" });
+  private readonly canvas: HTMLCanvasElement;
+  private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
-  private readonly camera = new PerspectiveCamera(32, 1, 1, 12000);
-  private readonly turn: OrbitControls;
+  private readonly camera = new PerspectiveCamera(LENS, 1, 1, 12000);
   private readonly sky = new Sky();
   private readonly sun = new DirectionalLight("#fff3de", 3.6);
   private readonly fill = new HemisphereLight("#bfdcf2", "#3c5a66", 0.45);
@@ -63,19 +65,22 @@ export class Stage {
   private readonly light: PMREMGenerator;
   private around?: WebGLRenderTarget;
   private shown?: ShipModel;
-  private view: View = "whole";
+  private look: Look = VIEWS.whole;
+  private at: readonly [along: number, up: number] = VIEWS.whole.at;
   private night = false;
   private seen = true;
   private frame = 0;
   private asked = 0;
 
-  constructor(box: HTMLElement) {
-    this.box = box;
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
+    this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" });
     const { renderer, scene, sun } = this;
     renderer.toneMapping = ACESFilmicToneMapping;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
-    box.append(renderer.domElement);
+    // nothing in the scene moves by itself, so the shadows are drawn once for each ship and light
+    renderer.shadowMap.autoUpdate = false;
     this.light = new PMREMGenerator(renderer);
     this.sky.scale.setScalar(9000);
     sun.castShadow = true;
@@ -83,41 +88,53 @@ export class Stage {
     this.sea.receiveShadow = true;
     scene.fog = new Fog("#b9d2e2", 900, 5200);
     scene.add(this.sky, sun, sun.target, this.fill, this.sea);
-    this.turn = new OrbitControls(this.camera, renderer.domElement);
-    this.turn.maxPolarAngle = 1.555;
-    this.turn.enableZoom = false;
-    this.turn.enablePan = false;
-    this.turn.addEventListener("change", () => this.wake());
     this.lit();
-    new ResizeObserver(() => this.fit()).observe(box);
-    new IntersectionObserver(([entry]) => {
-      this.seen = entry.isIntersecting;
+    new ResizeObserver(() => this.wake()).observe(canvas);
+    new IntersectionObserver((entries) => {
+      this.seen = entries.at(-1)?.isIntersecting ?? true;
       this.wake();
-    }).observe(box);
+    }).observe(canvas);
     document.addEventListener("visibilitychange", () => this.wake());
-  }
-
-  private fit() {
-    const [wide, high] = [this.box.clientWidth, this.box.clientHeight];
-    if (!wide || !high) return;
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(6e6 / (wide * high)), 4096 / Math.max(wide, high)));
-    this.renderer.setSize(wide, high);
-    this.camera.aspect = wide / high;
-    this.place();
   }
 
   /** Asks for one more picture, unless one is already on its way. */
   private wake() {
-    if (!this.frame && this.seen && !document.hidden) this.frame = requestAnimationFrame(() => this.draw());
+    if (this.frame || !this.seen || document.hidden) return;
+    delete this.canvas.dataset.still;
+    this.frame = requestAnimationFrame(() => this.draw());
   }
 
   private draw() {
     this.frame = 0;
+    const { shown, camera, canvas, renderer } = this;
+    const [wide, high] = [canvas.clientWidth, canvas.clientHeight];
+    if (!shown || !wide || !high) return;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(6e6 / (wide * high)), 4096 / Math.max(wide, high)));
+    renderer.setSize(wide, high, false);
+    this.place(shown, wide, high);
     // the nearest plane keeps close to the ship, so that thin layers far away stay apart
-    const { shown, camera } = this;
-    camera.near = shown ? Math.max(0.5, shown.bounds.distanceToPoint(shown.root.worldToLocal(camera.position.clone())) * 0.35) : 1;
+    camera.near = Math.max(0.5, shown.bounds.distanceToPoint(shown.root.worldToLocal(camera.position.clone())) * 0.35);
     camera.updateProjectionMatrix();
-    this.renderer.render(this.scene, camera);
+    renderer.render(this.scene, camera);
+    canvas.dataset.still = "";
+  }
+
+  private place(shown: ShipModel, wide: number, high: number) {
+    const { camera, look } = this;
+    const { min, max } = shown.bounds;
+    // a tall ship is looked at from farther away, and a narrow window still shows the whole ship
+    const long = Math.max(max.x - min.x, max.y * 3.2);
+    camera.aspect = wide / high;
+    const off = (long * WHOLE * Math.max(1, 1.62 / camera.aspect)) / look.zoom;
+    const round = ((ROUND - look.yaw) * Math.PI) / 180;
+    const over = (Math.min(88, Math.max(0.6, OVER - look.tilt)) * Math.PI) / 180;
+    // the near end of a ship looks longer than the far one, so the camera looks a little towards it
+    const aim = new Vector3((max.x + min.x) / 2 + (this.at[0] + 0.09 * Math.sin(round)) * long, this.at[1] * long, 0);
+    camera.position.set(Math.sin(round) * Math.cos(over), Math.sin(over), Math.cos(round) * Math.cos(over)).multiplyScalar(off).add(aim);
+    camera.position.y = Math.max(camera.position.y, 1.5);
+    camera.lookAt(aim);
+    camera.setViewOffset(wide, high, -look.panX, -look.panY, wide, high);
+    camera.updateMatrixWorld();
   }
 
   /** The sky, the sun and the ship's own lights, for the day or for the night. */
@@ -151,30 +168,21 @@ export class Stage {
     // a small ship gets smaller waves
     this.water.repeat.setScalar((260 * 330) / Math.max(150, long));
     this.shown?.setLights(night);
+    this.renderer.shadowMap.needsUpdate = true;
   }
 
-  private place() {
-    const { shown, camera, turn } = this;
-    if (!shown) return;
-    // a tall ship is looked at from farther away
-    const long = Math.max(shown.bounds.max.x - shown.bounds.min.x, shown.bounds.max.y * 3.2);
-    const middle = (shown.bounds.max.x + shown.bounds.min.x) / 2;
-    const { from, to } = VIEWS[this.view];
-    // a narrow window still shows the whole ship
-    const wide = Math.max(1, 1.5 / camera.aspect);
-    turn.target.set(to[0], to[1], to[2]).multiplyScalar(long);
-    camera.position.set(from[0], from[1], from[2]).multiplyScalar(long).sub(turn.target).multiplyScalar(wide).add(turn.target);
-    turn.target.x += middle;
-    camera.position.x += middle;
-    turn.update();
+  /** Turns the camera, and with `view` also chooses the point it looks at. */
+  turn(look: Look, view?: View) {
+    this.look = look;
+    if (view) this.at = VIEWS[view].at;
     this.wake();
   }
 
   /** Shows a ship. Resolves to false when another was asked for meanwhile. */
-  async show({ ship, detail, view, night }: Choice): Promise<boolean> {
+  async show({ ship, detail, night }: Choice): Promise<boolean> {
     const mine = ++this.asked;
     const same = this.shown?.id === ship && this.shown.detail === detail;
-    const next = same ? this.shown : await loadShip(ship, { detail, url: modelUrl(ship, detail) });
+    const next = same ? this.shown : await loadShip(ship, { detail });
     if (mine !== this.asked) {
       if (!same) next?.dispose();
       return false;
@@ -186,10 +194,9 @@ export class Stage {
       this.scene.add(next.root);
       next.root.updateMatrixWorld();
     }
-    this.view = view;
     this.night = night;
     this.lit();
-    this.place();
+    this.wake();
     return true;
   }
 

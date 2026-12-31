@@ -2,12 +2,31 @@
 // thrusters folded along its sides, Just Read the Instructions a straight-sided deck, tall dark generator houses and thrusters in drums, A Shortfall of Gravitas a black garage with sloping walls, and the first of them all, of 2015, a yellow kerb, open frames at its sides and containers at both ends.
 // The hull's size is sourced; everything on it is measured from photographs against that hull. No name, mark or logo is drawn. The middle of the landing ring is the part's axis; +x is the end with the robot's garage, and the square stern of the first.
 import type { MaterialName } from "./materials.ts";
-import { cyl, pipe, revolve, ring, slab, span } from "./solids.ts";
 import { type Frame, type Piece, type Plate, strut, type Vec3 } from "./pieces.ts";
+import { cyl, pipe, revolve, ring, slab, span } from "./solids.ts";
 
+/**
+ * The size of the barge that each of SpaceX's drone ships is built on, in metres.
+ *
+ * @example
+ * ```ts
+ * import { HULL } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(HULL.length); // metres
+ * ```
+ */
 export const HULL = { length: 91.44, width: 30.48, depth: 6.02 };
 const TOP = HULL.depth;
-/** The landing deck stands on the barge's own. */
+/**
+ * The height of a drone ship's landing deck over the keel, in metres. The deck stands on the barge's own.
+ *
+ * @example
+ * ```ts
+ * import { SHIP_DECK } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(SHIP_DECK); // metres
+ * ```
+ */
 export const SHIP_DECK = 6.92;
 const BOW = -40.5;
 const STERN = BOW + HULL.length;
@@ -302,7 +321,16 @@ function asog(): Piece[] {
   return out;
 }
 
-/** The landing deck of the first drone ship lies on the barge's own, not over it. */
+/**
+ * The height of the first drone ship's landing deck over the keel, in metres. The deck lies on the barge's own.
+ *
+ * @example
+ * ```ts
+ * import { FIRST_DECK } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(FIRST_DECK); // metres
+ * ```
+ */
 export const FIRST_DECK = 6.17;
 const [FIRST_BOW, FIRST_STERN] = [-44.95, 46.49];
 /** How far its side frames reach: 170 feet from one to the other. */
@@ -401,4 +429,14 @@ function first(): Piece[] {
   return out;
 }
 
+/**
+ * The four drone ships, each as a function that makes its pieces.
+ *
+ * @example
+ * ```ts
+ * import { DRONESHIPS, meshOf } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(meshOf(DRONESHIPS.ocisly()).size); // how many materials
+ * ```
+ */
 export const DRONESHIPS: Readonly<Record<"ocisly" | "jrti" | "asog" | "jrti-2015", () => Piece[]>> = { ocisly, jrti, asog, "jrti-2015": first };

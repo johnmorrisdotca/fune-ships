@@ -3,10 +3,10 @@
 import { both, flat } from "./boosterships.ts";
 import { bars, rails } from "./chinaships.ts";
 import { beam, container } from "./droneship.ts";
-import { cyl, pipe, revolve, roundedRun, slab, span } from "./solids.ts";
 import type { MaterialName } from "./materials.ts";
 import type { Piece, Vec3 } from "./pieces.ts";
 import { along, ball, bow, hull, mix, radome, skins, strip } from "./recoveryship.ts";
+import { cyl, pipe, revolve, roundedRun, slab, span } from "./solids.ts";
 import { boat } from "./tianju.ts";
 
 type Point = readonly [number, number];
@@ -59,6 +59,16 @@ const bent = (points: readonly Vec3[], r: number, material: MaterialName): Piece
 /** A dome less than a metre across. */
 const dome = (...at: Parameters<typeof radome>): Piece[] => radome(...at).map((piece) => (piece.kind === "lathe" ? { ...piece, segs: 10 } : piece));
 
+/**
+ * The size of Harvey Stone, in metres. `top` is the top of the mast over the keel.
+ *
+ * @example
+ * ```ts
+ * import { HARVEY_STONE } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(HARVEY_STONE.length); // metres
+ * ```
+ */
 export const HARVEY_STONE = { length: 64.8, beam: 18, depth: 7.8, top: 31.4 };
 const [FORE, HALF, D] = [HARVEY_STONE.length / 2, HARVEY_STONE.beam / 2, HARVEY_STONE.depth];
 /** The raised deck of the bow, the deck added over the winches, the walk round the bridge, and where the bridge's walls begin to lean, their eaves and the roof. */
@@ -77,6 +87,17 @@ const { stem, wide } = bow(SHAPE, FORE, 12.3);
 const side = (x: number, y: number): Vec3 => { const a = Math.min(x, stem(y)); return [a, y, Math.min(wide(a, y), along(QUARTER, a))]; };
 const lines = (xs: readonly number[], low: (x: number) => number, high: (x: number) => number) => xs.map((x): readonly [Vec3, Vec3] => [side(x, low(x)), side(x, high(x))]);
 
+/**
+ * Harvey Stone, the ship that tows Jacklyn.
+ *
+ * @returns the pieces: metres, the keel at y = 0, the bow towards +x and starboard towards +z
+ * @example
+ * ```ts
+ * import { harveyStone, meshOf } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(meshOf(harveyStone()).size); // how many materials
+ * ```
+ */
 export function harveyStone(): Piece[] {
   const out: Piece[] = [
     ...hull({ ...SHAPE, deck: D, band: 7.4, tail: 0.6, paint: ["hull-indigo", "ship-blue"], breaks: [...TOP.slice(1, -1), ...QUARTER.slice(1, -1), ...STRAKE.slice(0, -1)].map(([x]) => x), top: (x) => along(TOP, x), sheer: (x) => along(STRAKE, x) - 7.55, quarter: (x) => along(QUARTER, x) }),

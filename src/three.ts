@@ -5,6 +5,18 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MATERIALS } from "./model/materials.ts";
 import { type Detail, fileOf, type ShipId, waterOf } from "./ships.ts";
 
+/**
+ * How a ship is brought in. Every option can be left out.
+ *
+ * @example
+ * ```ts no-run
+ * import { loadShip, type ShipOptions } from "@johnmorrisdotca/fune-ships/three";
+ *
+ * const options: ShipOptions = { detail: "far", shadows: false };
+ * const ship = await loadShip("titanic", options);
+ * console.log(ship.bounds.max.x);
+ * ```
+ */
 export interface ShipOptions {
   /** near: everything, to look at from close by. far: a light model for the distance. Left out: near. */
   detail?: Detail;
@@ -16,7 +28,19 @@ export interface ShipOptions {
   shadows?: boolean;
 }
 
-/** A ship in a scene. */
+/**
+ * A ship in a scene.
+ *
+ * @example
+ * ```ts no-run
+ * import { loadShip, type ShipModel } from "@johnmorrisdotca/fune-ships/three";
+ *
+ * const ship: ShipModel = await loadShip("bob");
+ * ship.root.position.y = -ship.water;
+ * ship.setLights(true);
+ * ship.dispose();
+ * ```
+ */
 export interface ShipModel {
   id: ShipId;
   detail: Detail;
@@ -33,11 +57,34 @@ export interface ShipModel {
 }
 
 let base: string | null = null;
-/** Says where the package's `assets` folder is served from. Left alone, it is next to the package's own files. */
+/**
+ * Says where the package's `assets` folder is served from. Left alone, it is next to the package's own files.
+ *
+ * @param url - the folder's address, with or without a slash at its end
+ * @example
+ * ```ts
+ * import { assetUrl, setAssetBase } from "@johnmorrisdotca/fune-ships/three";
+ *
+ * setAssetBase("/ships");
+ * console.log(assetUrl("titanic")); // /ships/titanic.glb
+ * ```
+ */
 export function setAssetBase(url: string): void {
   base = url.endsWith("/") ? url : `${url}/`;
 }
-/** The address of a ship's model. */
+/**
+ * The address of a ship's model.
+ *
+ * @param id - the ship's id
+ * @param detail - `near` when left out
+ * @returns the address that `loadShip` reads when it is given no `url`
+ * @example
+ * ```ts
+ * import { assetUrl } from "@johnmorrisdotca/fune-ships/three";
+ *
+ * console.log(assetUrl("titanic", "far").endsWith("titanic.far.glb")); // true
+ * ```
+ */
 export const assetUrl = (id: ShipId, detail: Detail = "near"): string => `${base ?? new URL("./assets/", import.meta.url).href}${fileOf(id, detail)}`;
 
 interface Glow {
@@ -47,7 +94,21 @@ interface Glow {
 const OFF = 0.05;
 const ON = 0.65;
 
-/** Brings one ship in. */
+/**
+ * Brings one ship in, ready to stand in a scene.
+ *
+ * @param id - the ship's id
+ * @param options - the detail, the file's address, the lights and the shadows
+ * @returns the ship, once its file has been read
+ * @example
+ * ```ts no-run
+ * import { loadShip } from "@johnmorrisdotca/fune-ships/three";
+ *
+ * const ship = await loadShip("titanic");
+ * ship.root.position.y = -ship.water; // the sea is at 0
+ * console.log(ship.root.name);
+ * ```
+ */
 export async function loadShip(id: ShipId, { detail = "near", url, lights = false, shadows = true }: ShipOptions = {}): Promise<ShipModel> {
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);

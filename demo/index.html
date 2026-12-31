@@ -1,33 +1,106 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fune Ships · 3D ships with sourced facts</title>
-<meta name="description" content="3D ships for three.js: large cruise liners, the Titanic, a ferry, rocket landing ships and recovery ships, each with its facts and their sources.">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./demo.css">
-</head>
-<body>
-<header class="top">
-<kazoku-page-header meta name="Fune Ships" name-ja="船 Fune Ships" what="Ships in 3D" what-ja="3Dの船" description="3D ships for three.js: large cruise liners, the Titanic, a ferry, rocket landing ships and recovery ships, each with its facts and their sources." description-ja="three.jsで使える3Dの船。大型クルーズ客船、タイタニック、フェリー、ロケット着地船、回収船を、出典付きのデータとともに見られます。">Fune Ships</kazoku-page-header>
-<div class="tools"><kazoku-language-picker address></kazoku-language-picker><kazoku-theme-switch address></kazoku-theme-switch></div>
-</header>
-<main>
-  <h1 id="title-word">Choose a ship</h1>
-  <fieldset id="kinds" class="row"></fieldset>
-  <fieldset id="ships" class="row"></fieldset>
-  <div id="stage" role="img" aria-label="A ship"></div>
-  <p id="state" class="hint" role="status"></p>
-  <div class="bar">
-    <fieldset id="views" class="row"></fieldset>
-    <button type="button" class="fam-button" id="night">Lights on</button>
-    <button type="button" class="fam-button" id="far">Light model</button>
-  </div>
-  <section aria-labelledby="name"><h2 id="name">Ship</h2><p id="about"></p><p id="note" lang="en"></p>
-  <h3 id="facts-word">Facts</h3><table id="facts"><tbody></tbody></table><p id="credit" class="hint" hidden></p></section>
-  <section><h2 id="use-word">Put it in your page</h2><kazoku-embed-panel id="use" kinds="module react vue svelte angular iframe" sizes="320 480 640" size="640" aspect="0.6" address></kazoku-embed-panel></section>
-</main>
-<kazoku-page-credits credits="Gabriella: “Viking Line M/S Gabriella (1992)(2016)” by FHA_studios, CC BY 4.0, changed. Every other ship is made in code." credits-ja="ガブリエラ：FHA_studios「Viking Line M/S Gabriella (1992)(2016)」（CC BY 4.0、改変あり）。ほかの船はすべてコードで作りました。" href="https://github.com/johnmorrisdotca/fune-ships/blob/main/NOTICE.md"></kazoku-page-credits>
-<script type="module" src="./demo.ts"></script>
-</body>
+  <head>
+    <!--family:head-->
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="family.css" />
+    <link rel="stylesheet" href="demo.css" />
+  </head>
+  <body>
+    <main>
+      <!--family:header-->
+      <!--family:tabs-->
+      <!--tab:browse-->
+      <h2 class="fam-sr" data-say="choose">Choose a ship</h2>
+      <div id="filter-bar">
+        <div class="search-row">
+          <input class="fam-field" autocomplete="off" type="search" id="find" data-say-label="find" data-say-placeholder="searchExample" aria-label="Search ships" />
+          <button type="button" class="fam-button" id="filters" aria-controls="filter-panel" aria-expanded="false">Filters</button>
+          <span id="result-count" role="status"></span>
+          <span id="none" hidden data-say="none">No ships match.</span>
+          <button type="button" class="fam-button" id="clear-filters" data-say="clearFilters">Clear</button>
+        </div>
+        <div id="kind" role="group" data-say-label="kind"></div>
+        <div id="active-filters" hidden></div>
+        <div id="filter-panel" hidden>
+          <div class="filter-row" role="group" data-say-label="length">
+            <span class="fam-label" data-say="length">Length</span>
+            <div id="length"></div>
+          </div>
+          <div class="filter-row" role="group" data-say-label="sort">
+            <span class="fam-label" data-say="sort">Sort</span>
+            <div id="sort">
+              <button type="button" class="fam-button" data-value="length" data-say="length" data-label-ja="全長">Length</button>
+              <button type="button" class="fam-button" data-value="name" data-say="sortName" data-label-ja="名前">Name</button>
+              <button type="button" class="fam-button" id="reverse"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="browse">
+        <section class="fam-panel stage" aria-labelledby="facts-name">
+          <div class="view">
+            <canvas id="scene" tabindex="0" role="img"></canvas>
+            <p id="no3d" hidden data-say="no3d">This browser cannot show 3D. The facts and the code still work.</p>
+            <p id="state" role="status" hidden></p>
+          </div>
+          <div class="caption">
+            <h3 id="facts-name">RMS Titanic</h3>
+            <p id="summary"></p>
+          </div>
+          <div class="tools" id="tools">
+            <kazoku-view-controls id="turn" for="scene" tilt="0" tilt-max="80" roll-max="0" zoom-min="0.6" zoom-max="8" layout="compact" zooming="focus"></kazoku-view-controls>
+            <p class="fam-fine" data-say="turnHint">Drag to turn it. Pinch or scroll to zoom.</p>
+            <div class="light">
+              <span class="fam-label" data-say="view">View</span>
+              <div class="fam-seg" id="views" role="group" data-say-label="view">{{VIEWS}}</div>
+              <span class="fam-label" data-say="light">Light</span>
+              <div class="fam-seg" id="lamps" role="group" data-say-label="light"><button type="button" data-value="day" data-say="day">Day</button><button type="button" data-value="night" data-say="night">Lights on</button></div>
+              <span class="fam-label" id="detail-label" data-say="detail">Model</span>
+              <div class="fam-seg" id="details-of" role="group" data-say-label="detail"><button type="button" data-value="near" data-say="near">Detailed</button><button type="button" data-value="far" data-say="far">Light, for the distance</button></div>
+            </div>
+          </div>
+        </section>
+        <aside class="fam-panel chooser" id="chooser" aria-labelledby="choose-h">
+          <h3 class="fam-sr" id="choose-h" data-say="choose">Choose a ship</h3>
+          <div class="cards" id="cards" role="group" data-say-label="choose">{{CARDS}}</div>
+        </aside>
+      </div>
+      <div class="chosen">
+        <section class="fam-panel" aria-labelledby="details-h">
+          <h3 id="details-h" data-say="details">Details</h3>
+          <p id="about"></p>
+          <dl class="facts" id="facts"></dl>
+          <p class="fam-fine" id="note"></p>
+        </section>
+        <section class="fam-panel" aria-labelledby="code-h">
+          <h3 id="code-h" data-say="code">Use it in your code</h3>
+          <pre><code id="import"></code></pre>
+          <div class="fam-actions"><button type="button" class="fam-button" data-primary="true" id="copy" data-family-copy="" data-say="copy">Copy</button></div>
+        </section>
+      </div>
+      <!--tab:line-up-->
+      <p data-say="lineupLede">All at one scale, the longest first. Each is drawn from its water line up.</p>
+      <div class="lineup" id="lineup">
+        <p class="ruler"><span data-say="ruler">100 m</span></p>
+        <ul id="to-scale">{{LINEUP}}</ul>
+      </div>
+      <!--tab:sources-->
+      <p data-say="sourcesLede">What each model is made from, and where each figure comes from.</p>
+      <p data-say="rule">All but one of the models are our own work. Gabriella is by FHA_studios, under CC BY 4.0.</p>
+      <div class="sources" id="source-cards"></div>
+      <p class="fam-actions"><a class="fam-button" href="{{REPO}}/blob/main/NOTICE.md" data-say="notice">Notice and licence</a></p>
+      <!--tab:use-->
+      <p data-say="useLede">Put a ship in your own page.</p>
+      <!--family:install-->
+      <kazoku-embed-panel id="panel" heading kinds="html module react vue svelte angular iframe" sizes="320 480 640" size="480" aspect="0.6" docs-href="docs/"></kazoku-embed-panel>
+      <!--/family:tabs-->
+      <!--frame:credits-->
+      <!--family:unreviewed-->
+      <!--family:footer-->
+    </main>
+    <!--family:script-->
+    <script type="module" src="kazoku-parts.js"></script>
+    <script type="module" src="demo.js"></script>
+  </body>
 </html>

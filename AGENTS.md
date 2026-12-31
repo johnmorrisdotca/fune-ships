@@ -47,7 +47,7 @@ Template: kazoku-ui templates/AGENTS.md. When adopting it, copy it to the repo r
 | Board | not set up yet |
 | Title prefix and `--area` | `fune-ships` |
 | Ports | 8550 to 8574: 8550 the demo, 8551 the tests, 8552 the example page, 8553 and up anything else (provisional: to be entered in the family's table) |
-| Checks before a push | `pnpm check`, `pnpm test:demo`, `pnpm test:usage` |
+| Checks before a push | `pnpm check` (with `test:usage`), `pnpm test:demo` (with the freeze test) |
 | Release | `release.yml` → `reusable-release.yml` (first publish needs John's approval) |
 
 ## This repo
@@ -57,5 +57,6 @@ Template: kazoku-ui templates/AGENTS.md. When adopting it, copy it to the repo r
 - **Every ship, boat and landing vessel of the family lives here.** `uchusen-rockets` keeps the stages, the landing pads and the flights; `suizokukan-aquarium` keeps its scenes.
 - **Gabriella is CC BY 4.0.** Wherever this ship is shown, the maker is named.
 - **Clear origin only.** A downloaded model stays out until it is known who first made it and under what licence.
-- **Check pictures before a commit** for records that a tool has signed into them. Pictures in `docs/images` are taken from the demo.
-- **Generated files:** everything in `dist/assets`, by `pnpm build`.
+- **Check pictures before a commit** for records that a tool has signed into them. Pictures in `docs/images` are taken from the demo by `pnpm pictures`.
+- **Generated files:** everything in `dist/assets`, by `pnpm build`; `demo/pictures`, by `pnpm pictures:ships`; the family block in the README, by `pnpm family:readme`.
+- **Copied unchanged from the family:** `scripts/check-standard.mjs`, `readme-lint.mjs`, `readme-pictures-lib.mjs` and `family-thumbnail.mjs`. Change them at their source.

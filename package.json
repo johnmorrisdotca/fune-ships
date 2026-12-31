@@ -1,21 +1,27 @@
 {
   "name": "@johnmorrisdotca/fune-ships",
   "version": "0.1.0",
-  "description": "Fune Ships 船: 3D ships for three.js, with sourced facts. Large cruise liners, the Titanic, a ferry, rocket landing ships and recovery ships.",
+  "description": "Fune Ships 船 — 3D ships for three.js, with sourced facts: cruise liners, the Titanic, a ferry, rocket landing ships and recovery ships, all in metres.",
   "keywords": [
     "ships",
+    "boats",
     "cruise-ship",
     "ocean-liner",
     "titanic",
+    "ferry",
     "drone-ship",
-    "boats",
+    "rocket-landing",
     "threejs",
     "webgl",
+    "3d",
     "3d-models",
     "gltf",
+    "glb",
+    "to-scale",
     "typescript",
     "船",
     "客船",
+    "クルーズ船",
     "タイタニック",
     "3Dモデル"
   ],
@@ -71,28 +77,33 @@
   },
   "scripts": {
     "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json && node scripts/make-assets.ts",
-    "models:pack": "node scripts/pack-models.ts",
+    "site": "pnpm build && node scripts/site.ts",
+    "preview": "node scripts/serve.mjs 8550",
     "lint": "biome lint .",
+    "check:lines": "node scripts/check-max-lines.mjs",
     "typecheck": "tsc -p tsconfig.check.json && tsc -p tsconfig.tools.json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:usage": "pnpm site && node scripts/check-usage.ts",
     "test:package": "pnpm build && node scripts/check-package.ts",
     "test:demo": "pnpm site && playwright test",
-    "test:usage": "pnpm build && node scripts/check-usage.ts",
     "test:freeze": "pnpm site && playwright test freeze",
-    "check:lines": "node scripts/check-max-lines.mjs",
-    "check:static": "pnpm lint && pnpm check:lines && pnpm typecheck && pnpm test:package",
-    "check": "pnpm check:static && pnpm test:coverage",
-    "verify": "pnpm check && pnpm test:demo",
-    "dev": "pnpm build && vite",
-    "site": "pnpm build && vite build",
-    "prepublishOnly": "pnpm check"
+    "check:standard": "node scripts/check-standard.mjs",
+    "check:readme": "vitest run test/readme.test.ts",
+    "family:readme": "kazoku-family-readme",
+    "check:wording": "kazoku-wording",
+    "docs:check": "kazoku-docs-site check",
+    "pictures": "pnpm site && node scripts/readme-pictures.mjs",
+    "pictures:ships": "node scripts/ship-pictures.ts",
+    "models:pack": "node scripts/pack-models.ts",
+    "check": "pnpm lint && pnpm check:lines && pnpm typecheck && pnpm test:usage && node scripts/check-package.ts && pnpm test:coverage && pnpm docs:check && kazoku-family-readme --check && pnpm check:wording"
   },
   "peerDependencies": {
     "three": ">=0.170.0"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   },
   "packageManager": "pnpm@10.34.10",
   "devDependencies": {
@@ -101,12 +112,15 @@
     "@gltf-transform/core": "4.5.1",
     "@gltf-transform/extensions": "4.5.1",
     "@gltf-transform/functions": "4.5.1",
-    "@johnmorrisdotca/kazoku-ui": "^2.7.0",
+    "@johnmorrisdotca/kazoku-ui": "^2.9.0",
     "@playwright/test": "1.64.0",
     "@types/node": "^24.19.5",
     "@types/three": "0.186.0",
     "@vitest/coverage-v8": "5.1.2",
+    "esbuild": "^0.28.2",
+    "marked": "^18.4.4",
     "meshoptimizer": "1.3.0",
+    "pagefind": "^1.6.0",
     "three": "0.186.1",
     "typescript": "^5.9.3",
     "vite": "^8.4.6",
@@ -115,6 +129,18 @@
   "peerDependenciesMeta": {
     "three": {
       "optional": true
+    }
+  },
+  "family": {
+    "ownButtons": {
+      ".cards button": "a card in the grid of ships, with its picture",
+      ".cards button[aria-pressed=\"true\"]": "the chosen card"
+    },
+    "notApplicable": {
+      "react": "a model package: there is no element or component; loadShip returns a three.js group that any framework's page can put into its scene, and the demo writes the code for each",
+      "vue": "a model package: there is no element or component; loadShip returns a three.js group that any framework's page can put into its scene, and the demo writes the code for each",
+      "svelte": "a model package: there is no element or component; loadShip returns a three.js group that any framework's page can put into its scene, and the demo writes the code for each",
+      "angular": "a model package: there is no element or component; loadShip returns a three.js group that any framework's page can put into its scene, and the demo writes the code for each"
     }
   }
 }

@@ -1,52 +1,90 @@
-// Runs the example page against the package as npm packs it: bundled by Vite and opened in a browser, which must draw the ship. `pnpm test:usage` builds first.
+// Every example in examples/, run against the package as npm packs it from this checkout. Pages are served to one headless browser from memory, so no
+// port is opened and nothing is asked of the network. `pnpm test:usage`.
 import { execFileSync } from "node:child_process";
-import { cpSync, createReadStream, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createServer } from "node:http";
-import { fileURLToPath } from "node:url";
-import { SOFTWARE_GL_ARGS } from "@johnmorrisdotca/kazoku-ui/testing";
-import { chromium } from "@playwright/test";
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { extname, join, resolve } from "node:path";
+import { acquireBrowserLock, SOFTWARE_GL_ARGS } from "@johnmorrisdotca/kazoku-ui/testing";
+import { chromium, type Page } from "@playwright/test";
 import { build } from "vite";
 
-const at = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
-const { name } = JSON.parse(readFileSync(at("package.json"), "utf8")) as { name: string };
-const installed = at(`.usage/node_modules/${name}`);
-const port = Number(process.env.PORT ?? 8552);
-rmSync(at(".usage"), { recursive: true, force: true });
-mkdirSync(installed, { recursive: true });
-const [packed] = JSON.parse(execFileSync("npm", ["pack", "--json", "--ignore-scripts", "--pack-destination", at(".usage")], { cwd: at(""), encoding: "utf8" })) as { filename: string }[];
-execFileSync("tar", ["-xzf", at(`.usage/${packed.filename}`), "-C", installed, "--strip-components=1"]);
-writeFileSync(at(".usage/package.json"), '{"private":true,"type":"module"}');
-cpSync(at("examples/vite"), at(".usage/vite"), { recursive: true });
-await build({ configFile: false, root: at(".usage/vite"), base: "./", logLevel: "error", build: { outDir: at(".usage/out"), chunkSizeWarningLimit: 2000 } });
+const root = resolve(import.meta.dirname, "..");
+const usage = join(root, ".usage");
+const examples = join(usage, "examples");
+const installed = join(usage, "node_modules", "@johnmorrisdotca", "fune-ships");
+const must = (ok: unknown, say: string): void => {
+  if (!ok) throw new Error(say);
+};
 
-const kinds: Record<string, string> = { html: "text/html", js: "text/javascript" };
-const server = createServer((request, response) => {
-  const file = at(`.usage/out${new URL(request.url ?? "/", "http://x").pathname.replace(/\/$/, "/index.html")}`);
-  if (!existsSync(file)) {
-    response.writeHead(404).end();
-    return;
-  }
-  response.writeHead(200, { "content-type": kinds[file.split(".").pop() ?? ""] ?? "application/octet-stream" });
-  createReadStream(file).pipe(response);
-}).listen(port, "127.0.0.1");
-const browser = await chromium.launch({ args: [...SOFTWARE_GL_ARGS], executablePath: process.env.CHROMIUM || undefined });
-try {
-  const page = await browser.newPage({ viewport: { width: 520, height: 400 } });
-  const wrong: string[] = [];
-  page.on("pageerror", (problem) => wrong.push(problem.message));
-  page.on("response", (response) => {
-    if (response.status() >= 400 && !response.url().endsWith("favicon.ico")) wrong.push(`${response.status()} ${response.url()}`);
+// The package, packed from this checkout and unpacked beside a copy of the examples.
+rmSync(usage, { recursive: true, force: true });
+mkdirSync(installed, { recursive: true });
+execFileSync("npm", ["pack", "--ignore-scripts", "--pack-destination", usage], { cwd: root, stdio: "pipe" });
+const tarball = readdirSync(usage).find((name) => name.endsWith(".tgz"))!;
+execFileSync("tar", ["-xzf", join(usage, tarball), "--strip-components=1", "-C", installed]);
+cpSync(join(root, "node_modules", "three"), join(usage, "node_modules", "three"), { recursive: true, dereference: true });
+mkdirSync(join(usage, "node_modules", "@types"));
+cpSync(join(root, "node_modules", "@types", "three"), join(usage, "node_modules", "@types", "three"), { recursive: true, dereference: true });
+cpSync(join(root, "examples"), examples, { recursive: true });
+
+const run = execFileSync(process.execPath, [join(examples, "node", "facts.mjs")], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+must(run.split("\n").length > 30 && run.includes("269.06 m  RMS Titanic"), "the node example says nothing of the Titanic");
+console.log("ok   node");
+
+execFileSync(join(root, "node_modules", ".bin", "tsc"), ["--noEmit", "--strict", "--target", "es2022", "--module", "esnext", "--moduleResolution", "bundler", "--skipLibCheck", "--lib", "es2022,dom", join(examples, "typescript", "index.ts")], { cwd: usage, stdio: "inherit" });
+console.log("ok   typescript");
+
+for (const name of ["vite", "three"]) await build({ root: join(examples, name), base: "./", logLevel: "silent", build: { chunkSizeWarningLimit: 2000, outDir: join(usage, "built", name), emptyOutDir: true } });
+
+const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary" };
+const lock = await acquireBrowserLock();
+const browser = await chromium.launch({ args: [...SOFTWARE_GL_ARGS] });
+
+/** One example page, served from a folder, with the CDN and the demo site answered from here. */
+async function open(folder: string, ready: (page: Page) => Promise<boolean>): Promise<void> {
+  const page = await browser.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route("**/*", async (route) => {
+    const url = new URL(route.request().url());
+    let file: string;
+    if (url.host === "example.test") file = join(folder, url.pathname === "/" ? "index.html" : url.pathname);
+    else if (url.pathname.startsWith("/npm/three@")) file = join(usage, "node_modules", "three", url.pathname.split("/").slice(3).join("/"));
+    else if (url.host === "cdn.jsdelivr.net") file = join(installed, "dist", url.pathname.split("/dist/")[1] ?? "none");
+    else if (url.host === "johnmorrisdotca.github.io") file = join(root, "site", url.pathname.replace("/fune-ships/", "") || "index.html");
+    else return route.abort();
+    try {
+      await route.fulfill({ body: readFileSync(file), contentType: TYPES[extname(file)] ?? "text/javascript" });
+    } catch {
+      await route.fulfill({ status: 404, body: "not found" });
+    }
   });
-  await page.goto(`http://127.0.0.1:${port}/`);
-  let size = 0;
-  for (let tries = 0; tries < 20 && size < 9000 && !wrong.length; tries++) {
-    await page.waitForTimeout(500);
-    size = (await page.screenshot({ path: at(".usage/vite.png") })).length;
+  await page.goto("http://example.test/");
+  await page.waitForTimeout(100);
+  must(await ready(page), `the page in ${folder} drew nothing`);
+  must(errors.length === 0, `the page in ${folder} failed: ${errors.join("; ")}`);
+  await page.close();
+}
+
+/** Waits until the page's canvas shows more than one flat colour. */
+const drawn = async (page: Page): Promise<boolean> => {
+  const canvas = page.locator("canvas");
+  for (let tries = 0; tries < 40; tries++) {
+    if ((await canvas.screenshot()).length > 9000) return true;
+    await page.waitForTimeout(250);
   }
-  if (wrong.length) throw new Error(wrong.join("\n"));
-  if (size < 9000) throw new Error("The page stayed empty");
-  console.log("ok   the example page, bundled by Vite, draws its ship");
+  return false;
+};
+try {
+  await open(join(usage, "built", "vite"), drawn);
+  console.log("ok   vite");
+  await open(join(usage, "built", "three"), drawn);
+  console.log("ok   three");
+  await open(join(examples, "cdn"), drawn);
+  console.log("ok   cdn");
+  await open(join(examples, "iframe"), async (page) => Boolean(await page.frameLocator("iframe").locator("#scene[data-shows]").waitFor({ timeout: 30_000 }).then(() => true)));
+  console.log("ok   iframe");
 } finally {
   await browser.close();
-  server.close();
+  lock.release();
 }
+rmSync(usage, { recursive: true, force: true });

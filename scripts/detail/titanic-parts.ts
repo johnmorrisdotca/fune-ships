@@ -1,6 +1,6 @@
 // The colours, the heights and the small shapes that the Titanic's parts share.
 import { DECKS } from "../../src/model/titanicplan.ts";
-import { chance, type Corner, type Finish, linear, type Part, shade, type V3 } from "./kit.ts";
+import { type Corner, chance, type Finish, linear, type Part, shade, type V3 } from "./kit.ts";
 
 export const HULL = "#22252b";
 export const RED = "#6b2a21";

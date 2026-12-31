@@ -1,7 +1,7 @@
 // The Titanic's decks and houses.
 import { FUNNELS, half } from "../../src/model/titanicplan.ts";
 import { chance, type Part, shade, type V3 } from "./kit.ts";
-import { A, B, BOAT, BRASS, C, DARK, type P2, SIDES, TEAK, WHITE, WIDE, WOOD, across, along, bench, box, bulwark, cowl, deck, door, fan, house, mix, pane, rail, run, skin, spread, steps } from "./titanic-parts.ts";
+import { A, across, along, B, BOAT, BRASS, bench, box, bulwark, C, cowl, DARK, deck, door, fan, house, mix, type P2, pane, rail, run, SIDES, skin, spread, steps, TEAK, WHITE, WIDE, WOOD } from "./titanic-parts.ts";
 
 export function cells(part: Part): void {
   const inset = (y: number) => (x: number) => Math.max(0.02, half(x, y) - 0.1);

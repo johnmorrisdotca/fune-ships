@@ -2,16 +2,26 @@
 // No name, mark or logo is drawn. The part's axis is the middle of the ship, y = 0 is the keel, +x is the bow and +z the starboard side.
 import { bars } from "./chinaships.ts";
 import { beam, railing } from "./droneship.ts";
-import { cyl, pipe, slab, span } from "./solids.ts";
 import type { MaterialName } from "./materials.ts";
 import type { Frame, Piece, Vec3 } from "./pieces.ts";
 import { ball, fence, hull, mix, radome, windows } from "./recoveryship.ts";
+import { cyl, pipe, slab, span } from "./solids.ts";
 
 type Point = readonly [number, number];
 type Bar = readonly [Vec3, Vec3, number];
 const SIDES = [1, -1] as const;
 /** Heights are measured from the water; the hull is drawn this deep in it, by eye. */
 const WATER = 2.1;
+/**
+ * The size of Ms. Tree and Ms. Chief, in metres. `top` is the top of the net's arms over the keel.
+ *
+ * @example
+ * ```ts
+ * import { NET_SHIPS } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(NET_SHIPS.length); // metres
+ * ```
+ */
 export const NET_SHIPS = { length: 62.5, beam: 10.4, top: WATER + 23.5 };
 const HALF = NET_SHIPS.beam / 2;
 const DECK = WATER + 1.8;
@@ -125,6 +135,18 @@ const tyre = (x: number, y: number, s: number, r: number): Piece[] => {
   return [{ kind: "plate", material: "hull-black", frame, outline: round(r), thickness: 0.34, plain: true }, { kind: "plate", material: "hull-navy", frame, outline: round(r * 0.45), thickness: 0.36, plain: true, only: "mesh" }];
 };
 
+/**
+ * Ms. Tree or Ms. Chief, with the net that caught fairings.
+ *
+ * @param id - which of the two
+ * @returns the pieces: metres, the keel at y = 0, the bow towards +x and starboard towards +z
+ * @example
+ * ```ts
+ * import { meshOf, netShip } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(meshOf(netShip("ms-tree")).size); // how many materials
+ * ```
+ */
 export function netShip(id: "ms-tree" | "ms-chief"): Piece[] {
   const rail = through(RAIL);
   const paint = through(PAINT);

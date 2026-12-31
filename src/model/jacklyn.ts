@@ -1,10 +1,20 @@
 // Jacklyn, New Glenn's landing barge, whose papers call her Landing Platform Vessel 1. The hull's three sizes are sourced. The rest is measured from one photograph from the air against that hull, so her stern, which it does not show, is plain.
 // No name, feather or logo is drawn. The middle of the landing ring is the part's axis, and +x is the bow.
 import { beam, door, railing } from "./droneship.ts";
-import { cyl, pipe, revolve, slab, span } from "./solids.ts";
 import type { MaterialName } from "./materials.ts";
 import { type Piece, strut, type Vec3 } from "./pieces.ts";
+import { cyl, pipe, revolve, slab, span } from "./solids.ts";
 
+/**
+ * The size of Jacklyn's hull, in metres.
+ *
+ * @example
+ * ```ts
+ * import { JACKLYN } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(JACKLYN.length); // metres
+ * ```
+ */
 export const JACKLYN = { length: 115.9, width: 45.72, depth: 6.706 };
 const D = JACKLYN.depth;
 const L = JACKLYN.length / 2;
@@ -150,4 +160,15 @@ function bow(): Piece[] {
 /** What the shared doors and rails are made of, in this ship's own paints: fewer materials are fewer draws. */
 const PAINTS: Partial<Record<MaterialName, MaterialName>> = { "pipe-steel": "house-white", dark: "hull-black" };
 
+/**
+ * Jacklyn, the landing barge of New Glenn.
+ *
+ * @returns the pieces: metres, the keel at y = 0, the bow towards +x and starboard towards +z
+ * @example
+ * ```ts
+ * import { jacklyn, meshOf } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(meshOf(jacklyn()).size); // how many materials
+ * ```
+ */
 export const jacklyn = (): Piece[] => [...hull(), ...stern(), ...bow()].map((piece) => ("material" in piece ? { ...piece, material: PAINTS[piece.material] ?? piece.material } : piece));

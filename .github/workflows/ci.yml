@@ -2,35 +2,19 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: ci-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: true
 jobs:
   check:
-    name: check (${{ matrix.node }})
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node: [22, 24]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node }}
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm check
-  demo:
-    name: demo
-    runs-on: ubuntu-latest
+    # The Playwright image at the lockfile's @playwright/test version, which has the browser that test:usage runs the examples in.
     container:
       image: mcr.microsoft.com/playwright:v1.64.0-noble
-      options: --shm-size=1g
+      options: --ipc=host
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -39,5 +23,5 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test:demo
-      - run: pnpm test:usage
+      # pnpm check runs lint, types, pnpm test:usage, the tests with their coverage floor and the README checks.
+      - run: pnpm check

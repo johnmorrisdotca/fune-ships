@@ -1,10 +1,20 @@
 // Return On Investment, Neutron's landing barge, as it was announced: no photograph of the finished ship was found. The hull's length is the maker's figure and its width is the barge's own from before; its depth and the rest are measured from the maker's one picture against that hull.
 // No name, mark or logo is drawn, on the deck either. The middle of the landing ring is the part's axis, and +x is the bow.
 import { beam, lattice, railing } from "./droneship.ts";
-import { cyl, pipe, revolve, shifted, slab, span } from "./solids.ts";
 import type { MaterialName } from "./materials.ts";
 import { type Piece, strut, type Vec3 } from "./pieces.ts";
+import { cyl, pipe, revolve, shifted, slab, span } from "./solids.ts";
 
+/**
+ * The size of the hull of Return On Investment, in metres.
+ *
+ * @example
+ * ```ts
+ * import { NEUTRON_BARGE } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(NEUTRON_BARGE.length); // metres
+ * ```
+ */
 export const NEUTRON_BARGE = { length: 121.92, width: 32, depth: 7.62 };
 const D = NEUTRON_BARGE.depth;
 const L = NEUTRON_BARGE.length / 2;
@@ -97,4 +107,15 @@ function bow(): Piece[] {
 /** What the shared rails and the mast are made of here: fewer materials are fewer draws. */
 const PAINTS: Partial<Record<MaterialName, MaterialName>> = { "pipe-steel": "frame-steel" };
 
+/**
+ * Return On Investment, the landing barge of Neutron.
+ *
+ * @returns the pieces: metres, the keel at y = 0, the bow towards +x and starboard towards +z
+ * @example
+ * ```ts
+ * import { meshOf, neutronBarge } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(meshOf(neutronBarge()).size); // how many materials
+ * ```
+ */
 export const neutronBarge = (): Piece[] => shifted([...hull(), ...stern(), ...bow()].map((piece) => ("material" in piece ? { ...piece, material: PAINTS[piece.material] ?? piece.material } : piece)), -RING, 0, 0);

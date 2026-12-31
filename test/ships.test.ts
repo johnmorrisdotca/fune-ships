@@ -57,3 +57,7 @@ test("every model that came from somebody else has its credit", () => {
   expect(readdirSync("models")).toEqual(CREDITS.map(({ ship }) => `${ship}.glb`));
   for (const credit of CREDITS) for (const text of Object.values(credit)) expect(text).toBeTruthy();
 });
+
+test("every ship has its note and what it is made from in Japanese too", () => {
+  for (const { id, noteJa, drawnFromJa } of SHIPS) for (const text of [noteJa, drawnFromJa]) expect(text, id).toMatch(/[ぁ-ん].*。$/);
+});

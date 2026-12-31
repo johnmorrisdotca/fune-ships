@@ -50,8 +50,41 @@ const PIECES = {
   "legend-of-the-seas": () => cruiseShip("legend-of-the-seas"),
   titanic,
 } as const satisfies Readonly<Record<string, () => Piece[]>>;
+/**
+ * The id of a ship that is built from pieces.
+ *
+ * @example
+ * ```ts
+ * import { type PieceShipId, piecesOf } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * const id: PieceShipId = "ocisly";
+ * console.log(piecesOf(id).length);
+ * ```
+ */
 export type PieceShipId = keyof typeof PIECES;
+/**
+ * The ids of the ships that are built from pieces.
+ *
+ * @example
+ * ```ts
+ * import { PIECE_SHIP_IDS } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(PIECE_SHIP_IDS.length); // 23
+ * ```
+ */
 export const PIECE_SHIP_IDS = Object.keys(PIECES) as PieceShipId[];
 
-/** One ship as pieces: metres, the keel at y = 0, the bow towards +x and starboard towards +z. */
+/**
+ * One ship as pieces: metres, the keel at y = 0, the bow towards +x and starboard towards +z.
+ *
+ * @param id - the ship's id
+ * @returns the pieces
+ * @example
+ * ```ts
+ * import { meshOf, piecesOf } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * const triangles = [...meshOf(piecesOf("bob")).values()].reduce((sum, { i }) => sum + i.length / 3, 0);
+ * console.log(triangles);
+ * ```
+ */
 export const piecesOf = (id: PieceShipId): Piece[] => PIECES[id]();

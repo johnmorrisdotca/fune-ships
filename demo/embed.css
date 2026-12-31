@@ -1,0 +1,8 @@
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; font: 14px/1.4 system-ui, sans-serif; color: #101d29; background: #e8f0f7; }
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#scene { display: block; flex: 1; width: 100%; min-height: 0; background: #9fbccd; cursor: grab; touch-action: pan-y; }
+h1 { margin: 6px 0 0; font-size: 1rem; text-align: center; }
+#turn { display: none; }
+kazoku-page-credits { padding: 0 8px 6px; text-align: center; }
+@media (prefers-color-scheme: dark) { body { color: #f2efe4; background: #1c2b3c; } }

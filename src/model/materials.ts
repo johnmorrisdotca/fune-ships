@@ -1,6 +1,16 @@
 // The materials of the ships built from pieces, by name. The names and the looks are those of @johnmorrisdotca/uchusen-rockets, so a ship looks the same in both. Colours are sRGB.
 
-/** One material: its colour, how metal and how rough it is, and the group of fills it takes in a drawing. */
+/**
+ * One material: its colour, how metal and how rough it is, and the group of fills it takes in a drawing.
+ *
+ * @example
+ * ```ts
+ * import { MATERIALS, type MaterialSpec } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * const steel: MaterialSpec = MATERIALS.steel;
+ * console.log(steel.color, steel.rough);
+ * ```
+ */
 export interface MaterialSpec {
   color: string;
   metal: number;
@@ -13,6 +23,16 @@ export interface MaterialSpec {
   opacity?: number;
 }
 
+/**
+ * The materials that the pieces name, with their colours and finishes.
+ *
+ * @example
+ * ```ts
+ * import { MATERIALS } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(MATERIALS.steel.color); // #c3c7cb
+ * ```
+ */
 export const MATERIALS = {
   steel: { color: "#c3c7cb", metal: 1, rough: 0.3, fill: "hull" },
   soot: { color: "#17181a", metal: 0.2, rough: 0.85, fill: "dark" },
@@ -77,4 +97,15 @@ export const MATERIALS = {
   "funnel-buff": { color: "#c88a4a", metal: 0, rough: 0.5, fill: "metal" },
   "mast-wood": { color: "#b5763c", metal: 0, rough: 0.6, fill: "metal" },
 } as const satisfies Readonly<Record<string, MaterialSpec>>;
+/**
+ * The name of a material in `MATERIALS`.
+ *
+ * @example
+ * ```ts
+ * import { type MaterialName, MATERIALS } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * const name: MaterialName = "steel";
+ * console.log(MATERIALS[name].metal); // 1
+ * ```
+ */
 export type MaterialName = keyof typeof MATERIALS;

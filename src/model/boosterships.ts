@@ -2,15 +2,25 @@
 // No name, mark or logo is drawn. The part's axis is the middle of the ship, y = 0 is the keel, +x is the bow and +z the starboard side.
 import { bars, rails } from "./chinaships.ts";
 import { beam } from "./droneship.ts";
-import { cyl, pipe, slab, span } from "./solids.ts";
 import type { MaterialName } from "./materials.ts";
 import type { Piece, Vec3 } from "./pieces.ts";
 import { along, bow, hull, mix, radome, skins, windows } from "./recoveryship.ts";
+import { cyl, pipe, slab, span } from "./solids.ts";
 import { boat } from "./tianju.ts";
 
 type Point = readonly [number, number];
 const SIDES = [1, -1] as const;
 
+/**
+ * The size of Liberty Star and Freedom Star, in metres. `top` is the top of the mast over the keel.
+ *
+ * @example
+ * ```ts
+ * import { BOOSTER_SHIPS } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(BOOSTER_SHIPS.length); // metres
+ * ```
+ */
 export const BOOSTER_SHIPS = { length: 53.6, beam: 11.3, depth: 4.6, top: 22.2 };
 const [FORE, HALF, D] = [BOOSTER_SHIPS.length / 2, BOOSTER_SHIPS.beam / 2, BOOSTER_SHIPS.depth];
 const SHAPE = { length: BOOSTER_SHIPS.length, beam: BOOSTER_SHIPS.beam, round: 7.9, rake: 4.2 };
@@ -27,7 +37,18 @@ export const both = (line: readonly Point[]): Point[] => [...line, ...[...line].
 const loop = (outline: readonly Point[], y: number, skip = -1): Piece => rails(outline.flatMap(([x, z], i): [Vec3, Vec3][] => { const [a, b] = outline[(i + 1) % outline.length]; return i === skip ? [] : [[[x, y, z], [a, y, b]]]; }));
 export const flat = (material: MaterialName, outline: readonly Point[], z0: number, z1: number): Piece => ({ kind: "plate", material, frame: { o: [0, 0, (z0 + z1) / 2], u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] }, outline, thickness: z1 - z0, plain: true });
 
-/** `crane`: how each ship's own photographs show it, laid over the deck or standing up. */
+/**
+ * Liberty Star or Freedom Star, which differ in how their own photographs show the crane.
+ *
+ * @param crane - `laid` over the deck, as on Liberty Star, or `raised`, as on Freedom Star
+ * @returns the pieces: metres, the keel at y = 0, the bow towards +x and starboard towards +z
+ * @example
+ * ```ts
+ * import { boosterShip, meshOf } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(meshOf(boosterShip("raised")).size); // how many materials
+ * ```
+ */
 export function boosterShip(crane: "laid" | "raised"): Piece[] {
   const { wide } = bow(SHAPE, FORE, HIGH);
   const out: Piece[] = [

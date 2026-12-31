@@ -8,7 +8,7 @@ The code of this package, and every model that it makes, is under the MIT licenc
 
 Changes: reduced from 77,339 triangles; the line's name, the ship's name, the emblem and the wave lines removed; set to the sourced length with the keel at height 0; near-white paint a little darker.
 
-A page that shows this ship must give this credit. `CREDITS` in the package holds the same words. The picture `docs/images/gabriella.jpg` shows the model and has the same credit.
+A page that shows this ship must give this credit. `CREDITS` in the package holds the same words. The pictures `docs/images/gabriella-desk-light.webp`, `docs/images/gabriella-desk-dark.webp`, `demo/pictures/gabriella.webp` and `demo/pictures/gabriella.side.webp` show the model and have the same credit.
 
 ## The other ships
 

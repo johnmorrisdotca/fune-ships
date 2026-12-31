@@ -1,6 +1,7 @@
 // Ships as three.js gets them, read from the same bytes that the package holds.
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+
 import { Box3, type Mesh, type MeshStandardMaterial, Scene, Vector3 } from "three";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { modelOf } from "../scripts/models.ts";
 import { packModel } from "../scripts/pack-models.ts";
 import { type Detail, SHIP_IDS, type ShipId, shipOf, waterOf } from "../src/index.ts";

@@ -11,7 +11,7 @@ Thank you for helping. Bug reports, ideas and pull requests are welcome in the [
 - **Metres, keel at y = 0, bow towards +x, starboard towards +z,** and the middle of the hull at x = 0.
 - **The same code gives the same ship.** No clock and no `Math.random`.
 - **No two surfaces in one place,** where they would flicker; a test holds it for the liners.
-- **People read English and Japanese.** Each ship's line and every word of the demo have both.
+- **People read English and Japanese.** Each ship's line and every word of the demo have both; the Japanese of the notes is in `src/data/japanese.ts`.
 - **Uchusen Rockets draws from `./pieces`.** The names and looks in `src/model/materials.ts` are the same there. A change to a landing ship's shape changes it in both.
 - **Ports.** This package uses 8550 to 8574: the demo on 8550, the tests on 8551. Stop a server by its process id, never by name.
 - **Needs Node 22.18 or later** to work on it. The TypeScript uses only syntax that can be erased, `import type` for types and `.ts` on relative imports.
@@ -27,16 +27,19 @@ Thank you for helping. Bug reports, ideas and pull requests are welcome in the [
 | `scripts/detail/` | the detailed Titanic |
 | `scripts/models.ts`, `scripts/make-assets.ts` | every ship as a `.glb`, written into `dist/assets` by the build |
 | `models/` | models that are not our own |
+| `demo/`, `scripts/site.ts` | the page, and the build of the whole site with the guides |
+| `docs/guides/` | the guides, in English and in `ja/` in Japanese |
 
 ## Commands
 
 ```sh
-pnpm dev            # the demo on http://127.0.0.1:8550/
-pnpm check          # lint, file lengths, strict types, build, the packed package, tests with coverage
-pnpm test:demo      # the demo in a real browser: use, accessibility, and that it never freezes a machine
-pnpm test:usage     # the example page against the packed package
-pnpm verify         # check and test:demo
-pnpm models:pack    # pack what is in models/
+pnpm site && pnpm preview   # the demo and the guides on http://127.0.0.1:8550/
+pnpm check                  # lint, file lengths, types, every example, the packed package, tests with coverage, the guides and the README
+pnpm test:demo              # the demo in a real browser: use, accessibility, and that it never freezes a machine
+pnpm test:usage             # only the examples, against the packed package
+pnpm pictures               # retake the README's pictures and the thumbnails
+pnpm pictures:ships bob     # draw the demo's small pictures of a new or changed ship; all of them without a name
+pnpm models:pack            # pack what is in models/
 ```
 
 `CHROMIUM=/path/to/chromium pnpm test:demo` uses a browser that is already installed. Coverage floors are in `vitest.config.ts` and only rise.

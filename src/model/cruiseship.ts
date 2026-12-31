@@ -1,25 +1,64 @@
 // The three largest cruise ships of 2026: Icon, Star and Legend of the Seas, sisters built one after the other. Their lengths, their widths and their draughts are sourced. Everything else, from the height of a
 // deck to the shape of a slide, is judged by eye from a photograph and the ships' published deck descriptions against that hull. No name, mark or logo is drawn. The part's axis is the middle of the ship, y = 0
 // is the keel, +x is the bow and +z the starboard side.
-import { cyl, revolve, rng, slab, span } from "./solids.ts";
+
 import type { MaterialName } from "./materials.ts";
 import type { Piece, Vec3 } from "./pieces.ts";
 import { along, mix, skins } from "./recoveryship.ts";
+import { cyl, revolve, rng, slab, span } from "./solids.ts";
 
 type Point = readonly [number, number];
 type Row = readonly Vec3[];
 
-/** The pattern of lit cabins and the order of the slides' colours are the only things that set the sisters apart, with their few centimetres of length. */
+/**
+ * The three ships of the Icon class. Their length, width and depth in the water, the pattern of lit cabins and the order of the slides' colours are all that sets them apart.
+ *
+ * @example
+ * ```ts
+ * import { CRUISE_SHIPS } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(CRUISE_SHIPS["legend-of-the-seas"].length); // 364.84
+ * ```
+ */
 export const CRUISE_SHIPS = {
   "icon-of-the-seas": { length: 364.75, beam: 48.47, draught: 9.25, seed: 7, slides: ["slide-green", "slide-purple", "boat-orange", "slide-teal", "slide-yellow", "slide-pink"] },
   "star-of-the-seas": { length: 364.83, beam: 48.48, draught: 9.4, seed: 21, slides: ["slide-teal", "boat-orange", "slide-pink", "slide-green", "slide-purple", "slide-yellow"] },
   "legend-of-the-seas": { length: 364.84, beam: 48.49, draught: 8.8, seed: 43, slides: ["boat-orange", "slide-teal", "slide-yellow", "slide-purple", "slide-green", "slide-pink"] },
 } as const satisfies Readonly<Record<string, { length: number; beam: number; draught: number; seed: number; slides: readonly MaterialName[] }>>;
+/**
+ * The id of one of the three ships of the Icon class.
+ *
+ * @example
+ * ```ts
+ * import { type CruiseShipId, cruiseShip } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * const id: CruiseShipId = "legend-of-the-seas";
+ * console.log(cruiseShip(id).length); // how many pieces
+ * ```
+ */
 export type CruiseShipId = keyof typeof CRUISE_SHIPS;
 
-/** How wide the ship is over the ends of its bridge, as its class's source gives it. */
+/**
+ * How wide the ship is over the ends of its bridge, as its class's source gives it.
+ *
+ * @example
+ * ```ts
+ * import { CRUISE_WIDEST } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(CRUISE_WIDEST); // metres
+ * ```
+ */
 export const CRUISE_WIDEST = 66;
-/** The top of the mast over the keel. */
+/**
+ * The top of the mast over the keel.
+ *
+ * @example
+ * ```ts
+ * import { CRUISE_TOP } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(CRUISE_TOP); // metres
+ * ```
+ */
 export const CRUISE_TOP = 84.8;
 
 /** Each deck over the keel. There is no deck 13. */
@@ -37,7 +76,18 @@ const oval = (x: number, z: number, a: number, b: number, n = 24): Point[] => Ar
 /** A closed outline from its starboard half, stern to bow. */
 const bothSides = (half: readonly Point[]): Point[] => [...half, ...half.map(([x, z]): Point => [x, -z]).reverse()];
 
-/** One of the three ships, with its pools, its slides, its lifeboats and every balcony. */
+/**
+ * One of the three ships, with its pools, its slides, its lifeboats and every balcony.
+ *
+ * @param id - which of the three
+ * @returns the pieces: metres, the keel at y = 0, the bow towards +x and starboard towards +z
+ * @example
+ * ```ts
+ * import { cruiseShip, meshOf } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(meshOf(cruiseShip("legend-of-the-seas")).size); // how many materials
+ * ```
+ */
 export function cruiseShip(id: CruiseShipId): Piece[] {
   const { length, beam, draught, seed, slides } = CRUISE_SHIPS[id];
   const [aft, fore, half] = [-length / 2, length / 2, beam / 2];

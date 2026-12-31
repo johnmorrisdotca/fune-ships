@@ -1,9 +1,9 @@
 // The ships that work beside the landing barges: Bob and Doug, twins that tow them and lift fairings from the sea, and Shannon and Megan, twins that lift a Dragon capsule aboard. Lengths and widths are sourced;
 // everything else is measured from photographs against them. No name, mark or logo is drawn. The part's axis is the middle of the ship, y = 0 is the keel, +x is the bow and +z the starboard side.
 import { beam, door, railing } from "./droneship.ts";
-import { cyl, pipe, revolve, slab, span } from "./solids.ts";
 import type { MaterialName } from "./materials.ts";
 import type { Frame, Piece, Plate, Vec3 } from "./pieces.ts";
+import { cyl, pipe, revolve, slab, span } from "./solids.ts";
 
 type Point = readonly [number, number];
 const SIDES = [1, -1] as const;
@@ -154,9 +154,30 @@ const PALE: Partial<Record<MaterialName, MaterialName>> = { "pipe-steel": "house
 /** The shared rails and doors take the ship's own two paints: fewer materials are fewer draws. */
 const painted = (pieces: readonly Piece[]): Piece[] => pieces.map((piece) => ("material" in piece ? { ...piece, material: PALE[piece.material] ?? piece.material } : piece));
 
+/**
+ * The size of Bob and Doug, in metres. `deck` and `top` are the heights of the deck and of the mast over the keel.
+ *
+ * @example
+ * ```ts
+ * import { TWINS } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(TWINS.length); // metres
+ * ```
+ */
 export const TWINS = { length: 85, beam: 18, deck: 8, top: 34 };
 
-/** Bob and Doug. They are alike; each is drawn with its crane laid as its own photographs show it, Bob's towards the bow and Doug's towards the stern. */
+/**
+ * Bob or Doug. They are alike; each is drawn with its crane laid as its own photographs show it.
+ *
+ * @param crane - 1 lays the crane towards the bow, as on Bob; -1 towards the stern, as on Doug
+ * @returns the pieces: metres, the keel at y = 0, the bow towards +x and starboard towards +z
+ * @example
+ * ```ts
+ * import { meshOf, twin } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(meshOf(twin(1)).size); // how many materials
+ * ```
+ */
 export function twin(crane: 1 | -1): Piece[] {
   const [half, wall] = [TWINS.beam / 2, 0.45];
   const [aft, fore, roof] = [-16, 2, 15.3];
@@ -238,12 +259,52 @@ export function twin(crane: 1 | -1): Piece[] {
   return painted(out);
 }
 
+/**
+ * The sizes of Shannon and Megan, in metres.
+ *
+ * @example
+ * ```ts
+ * import { CAPSULE_SHIPS } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(CAPSULE_SHIPS.megan.length); // metres
+ * ```
+ */
 export const CAPSULE_SHIPS = { shannon: { length: 49.85, beam: 10.97 }, megan: { length: 52, beam: 11 } };
+/**
+ * The top of the mast of Shannon and Megan over the keel, in metres.
+ *
+ * @example
+ * ```ts
+ * import { CAPSULE_TOP } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(CAPSULE_TOP); // metres
+ * ```
+ */
 export const CAPSULE_TOP = 20.8;
-/** Where a capsule rests on the working deck: how far from the stern, and how high. */
+/**
+ * Where a capsule rests on the working deck: how far from the stern, and how high, in metres.
+ *
+ * @example
+ * ```ts
+ * import { NEST } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(NEST.y); // metres
+ * ```
+ */
 export const NEST = { x: 7.4, y: 4.5 };
 
-/** Shannon and Megan. The two are alike but for their length, which is taken up in the working deck. */
+/**
+ * Shannon and Megan. The two are alike but for their length, which is taken up in the working deck.
+ *
+ * @param options - the ship's length and width in metres, from `CAPSULE_SHIPS`
+ * @returns the pieces: metres, the keel at y = 0, the bow towards +x and starboard towards +z
+ * @example
+ * ```ts
+ * import { CAPSULE_SHIPS, capsuleShip, meshOf } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(meshOf(capsuleShip(CAPSULE_SHIPS.shannon)).size); // how many materials
+ * ```
+ */
 export function capsuleShip({ length, beam: width }: { length: number; beam: number }): Piece[] {
   const half = width / 2;
   const stern = -length / 2;

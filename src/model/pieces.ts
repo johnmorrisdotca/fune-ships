@@ -2,9 +2,30 @@
 // @johnmorrisdotca/uchusen-rockets, where these ships were first drawn, so that package can take them as they are. Angles are radians round the Y axis from +Z towards +X.
 import type { MaterialName } from "./materials.ts";
 
+/**
+ * A point or a direction: x, y and z, in metres.
+ *
+ * @example
+ * ```ts
+ * import { boundsOf, meshOf, piecesOf, type Vec3 } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * const top: Vec3 = boundsOf(meshOf(piecesOf("bob"))).max;
+ * console.log(top[1]); // the height of the mast over the keel
+ * ```
+ */
 export type Vec3 = [number, number, number];
 
-/** A point and three directions. */
+/**
+ * A point and three directions.
+ *
+ * @example
+ * ```ts
+ * import type { Frame } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * const deck: Frame = { o: [0, 8, 0], u: [1, 0, 0], v: [0, 0, 1], w: [0, 1, 0] };
+ * console.log(deck.o);
+ * ```
+ */
 export interface Frame {
   o: Vec3;
   u: Vec3;
@@ -12,7 +33,17 @@ export interface Frame {
   w: Vec3;
 }
 
-/** A body of revolution: `profile` is [radius, y] points going up the outside. */
+/**
+ * A body of revolution: `profile` is [radius, y] points going up the outside.
+ *
+ * @example
+ * ```ts
+ * import { type Lathe, piecesOf } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * const round = piecesOf("bob").filter((piece): piece is Lathe => piece.kind === "lathe");
+ * console.log(round.length);
+ * ```
+ */
 export interface Lathe {
   kind: "lathe";
   material: MaterialName;
@@ -35,7 +66,17 @@ export interface Lathe {
   outline?: boolean;
 }
 
-/** A flat outline with a thickness, in a frame: `outline` is [u, v] points, going round; it stands from -thickness/2 to +thickness/2 along w. Convex. */
+/**
+ * A flat outline with a thickness, in a frame: `outline` is [u, v] points, going round; it stands from -thickness/2 to +thickness/2 along w. Convex.
+ *
+ * @example
+ * ```ts
+ * import { piecesOf, type Plate } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * const flat = piecesOf("bob").filter((piece): piece is Plate => piece.kind === "plate");
+ * console.log(flat.length);
+ * ```
+ */
 export interface Plate {
   kind: "plate";
   material: MaterialName;
@@ -55,7 +96,17 @@ export interface Plate {
   facets?: readonly (readonly [Vec3, Vec3, Vec3])[];
 }
 
-/** Lines only, for a drawing. */
+/**
+ * Lines only, for a drawing.
+ *
+ * @example
+ * ```ts
+ * import { type Lines, piecesOf } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * const drawn = piecesOf("bob").filter((piece): piece is Lines => piece.kind === "lines");
+ * console.log(drawn.length);
+ * ```
+ */
 export interface Lines {
   kind: "lines";
   weight: "feature" | "weld";
@@ -63,6 +114,17 @@ export interface Lines {
   only?: "mesh" | "drawing";
 }
 
+/**
+ * One piece of a ship: a round body, a flat plate, or lines that only a drawing shows.
+ *
+ * @example
+ * ```ts
+ * import { type Piece, piecesOf } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * const pieces: Piece[] = piecesOf("titanic");
+ * console.log(pieces.length);
+ * ```
+ */
 export type Piece = Lathe | Plate | Lines;
 
 export const pointOf = (f: Frame, a: number, b: number, c = 0): Vec3 => [f.o[0] + f.u[0] * a + f.v[0] * b + f.w[0] * c, f.o[1] + f.u[1] * a + f.v[1] * b + f.w[1] * c, f.o[2] + f.u[2] * a + f.v[2] * b + f.w[2] * c];

@@ -1,5 +1,16 @@
 // Every source a figure may name. `read` is how it was read: "direct" means the page itself, "search" that only a search engine's quote of it could be read, and "cited" that it is known through another source.
 
+/**
+ * A page or a book that a figure is from.
+ *
+ * @example
+ * ```ts
+ * import { type Source, SOURCES } from "@johnmorrisdotca/fune-ships";
+ *
+ * const source: Source = SOURCES["wikipedia-asds"];
+ * console.log(source.publisher, source.url);
+ * ```
+ */
 export interface Source {
   title: string;
   publisher: string;
@@ -10,6 +21,17 @@ export interface Source {
   licence?: string;
 }
 
+/**
+ * Every page and book that a figure may name, by its id.
+ *
+ * @example
+ * ```ts
+ * import { shipOf, SOURCES } from "@johnmorrisdotca/fune-ships";
+ *
+ * const { source } = shipOf("titanic").sizes["Hull length"];
+ * if (source) console.log(SOURCES[source].title);
+ * ```
+ */
 export const SOURCES = {
   "baird-interstellar-return": { title: "Vessel review: Interstellar Return", publisher: "Baird Maritime", url: "https://www.bairdmaritime.com/work-boat-world/other-workboats/vessel-review-interstellar-return-rocket-recovery-barge-to-support-chinas-commercial-spaceflight-sector", date: "2026-12-23", read: "direct" },
   "baird-tianju": { title: "Chinese yard launches self-propelled rocket recovery vessel", publisher: "Baird Maritime", url: "https://www.bairdmaritime.com/work-boat-world/other-workboats/tianju-rocket-recovery-vessel-launch", date: "2026-12-24", read: "direct" },
@@ -62,4 +84,15 @@ export const SOURCES = {
   "wikipedia-utopia-of-the-seas": { title: "Utopia of the Seas", publisher: "Wikipedia", url: "https://en.wikipedia.org/wiki/Utopia_of_the_Seas", date: "2026-12-31", read: "direct", licence: "CC BY-SA 4.0" },
   "wikipedia-world-class": { title: "World-class cruise ship", publisher: "Wikipedia", url: "https://en.wikipedia.org/wiki/World-class_cruise_ship", date: "2026-12-31", read: "direct", licence: "CC BY-SA 4.0" },
 } as const satisfies Readonly<Record<string, Source>>;
+/**
+ * The id of a source in `SOURCES`.
+ *
+ * @example
+ * ```ts
+ * import { SOURCES, type SourceId } from "@johnmorrisdotca/fune-ships";
+ *
+ * const id: SourceId = "wikipedia-asds";
+ * console.log(SOURCES[id].title);
+ * ```
+ */
 export type SourceId = keyof typeof SOURCES;

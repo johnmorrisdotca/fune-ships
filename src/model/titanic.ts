@@ -1,22 +1,50 @@
 // RMS Titanic for the drawings and the plain 3D looks: the same hull, decks, funnels, boats and portholes as the painted model (scripts/titanic), from the same measurements of the builders' plans of 1911, with
 // the smallest things left out. Her length, her width, her draught and the height of her funnels are sourced. No name, flag or emblem is drawn. The part's axis is the middle of the ship, y = 0 is the keel, +x is
 // the bow and +z the starboard side.
-import { pipe, slab, span } from "./solids.ts";
+
 import type { MaterialName } from "./materials.ts";
 import type { Piece, Vec3 } from "./pieces.ts";
 import { mix, skins } from "./recoveryship.ts";
+import { pipe, slab, span } from "./solids.ts";
 import { BOATS, DECKS, FUNNELS, half, lift, PAINT, PORTHOLES, shell, unlift } from "./titanicplan.ts";
 
 type Point = readonly [number, number];
 type Row = readonly Vec3[];
 
-/** 882 ft 9 in long over all, 92 ft 6 in wide, and 34 ft 7 in deep in the water. */
+/**
+ * The size of the Titanic, in metres: 882 ft 9 in long over all, 92 ft 6 in wide, and 34 ft 7 in deep in the water.
+ *
+ * @example
+ * ```ts
+ * import { TITANIC_SIZE } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(TITANIC_SIZE.length); // metres
+ * ```
+ */
 export const TITANIC_SIZE = { length: 269.06, beam: 28.19, draught: 10.54 } as const;
 /** 94 ft, over the boat and promenade decks. */
 const WIDE = 14.33;
-/** The ends of the bridge stand out over the ship's side. */
+/**
+ * The width of the Titanic over the ends of her bridge, which stand out over the ship's side, in metres.
+ *
+ * @example
+ * ```ts
+ * import { TITANIC_WIDEST } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(TITANIC_WIDEST); // metres
+ * ```
+ */
 export const TITANIC_WIDEST = 30;
-/** The tops of the masts over the keel, as the profile has them. */
+/**
+ * The tops of the Titanic's masts over the keel, as the builders' profile has them, in metres.
+ *
+ * @example
+ * ```ts
+ * import { TITANIC_TOP } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(TITANIC_TOP); // metres
+ * ```
+ */
 export const TITANIC_TOP = 72.6;
 const FUNNEL_TOP = 53.3;
 
@@ -30,7 +58,17 @@ const spread = (a: number, b: number, gap: number): number[] => steps(Math.max(1
 /** A thin rod with few sides: she has hundreds of them. */
 const rod = (material: MaterialName, a: Vec3, b: Vec3, r: number, sides: number): Piece => ({ ...pipe(material, a, b, r), outline: steps(sides, 0, TAU).slice(1).map((q): Point => [Math.cos(q) * r, Math.sin(q) * r]) });
 
-/** The whole ship. */
+/**
+ * The Titanic built from simple pieces. `loadShip("titanic")` brings the detailed model.
+ *
+ * @returns the pieces: metres, the keel at y = 0, the bow towards +x and starboard towards +z
+ * @example
+ * ```ts
+ * import { meshOf, titanic } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(meshOf(titanic()).size); // how many materials
+ * ```
+ */
 export function titanic(): Piece[] {
   const [aft, fore] = [-TITANIC_SIZE.length / 2, TITANIC_SIZE.length / 2];
   const { face, pieces } = skins([[aft, 0], [fore, 0], [fore, TITANIC_TOP], [aft, TITANIC_TOP]], TITANIC_WIDEST);

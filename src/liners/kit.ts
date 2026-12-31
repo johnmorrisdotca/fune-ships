@@ -41,9 +41,33 @@ export const helix = (x: number, z: number, r: number, y0: number, y1: number, t
 export const oval = (x: number, z: number, a: number, b: number, n = 24, p = 2): P2[] => Array.from({ length: n }, (_, i) => { const q = (i / n) * TAU, [c, s] = [Math.cos(q), Math.sin(q)]; return [x + Math.sign(c) * Math.abs(c) ** (2 / p) * a, z + Math.sign(s) * Math.abs(s) ** (2 / p) * b]; });
 export const rect = (x0: number, x1: number, z0: number, z1: number): P2[] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
+/**
+ * The triangles of one material: points and normals as x, y, z, and the corners of each triangle.
+ *
+ * @example
+ * ```ts
+ * import { type Bucket, liner } from "@johnmorrisdotca/fune-ships/liners";
+ *
+ * const parts: Bucket[] = [...liner("msc-euribia", "coarse").buckets.values()];
+ * console.log(parts[0].i.length / 3); // triangles of the first material
+ * ```
+ */
 export interface Bucket { p: number[]; n: number[]; i: number[] }
 type Paint = Mat | ((row: number, i: number) => Mat | null);
 
+/**
+ * A liner as triangles: `buckets` has them by material, and `triangles` is how many there are.
+ *
+ * @param fine - whether the small things are built too
+ * @param leave - the names of the parts that are left out
+ * @example
+ * ```ts
+ * import { liner, type Mesh } from "@johnmorrisdotca/fune-ships/liners";
+ *
+ * const ship: Mesh = liner("msc-euribia", "coarse");
+ * console.log(ship.triangles);
+ * ```
+ */
 export class Mesh {
   readonly buckets = new Map<Mat, Bucket>();
   /** The fine level has rails, furniture and people; the coarse one is for a distance. */

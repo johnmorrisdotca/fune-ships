@@ -1,53 +1,202 @@
+// Every word of the page's own, in both languages. The build writes the English into the page and the page switches it.
 import type { Ship, ShipKind } from "../src/index.ts";
-import type { View } from "./stage.ts";
 
-export type Language = "en" | "ja";
-type Pair = readonly [string, string];
+export const SITE = "https://johnmorrisdotca.github.io/fune-ships/";
+export const REPO = "https://github.com/johnmorrisdotca/fune-ships";
 
-const WORDS = {
-  title: ["Choose a ship", "船を選ぶ"],
-  view: ["View", "見る場所"],
-  night: ["Lights on", "明かりをつける"],
-  day: ["Daylight", "昼にする"],
-  far: ["Light model", "軽いモデル"],
-  turn: ["Drag to look round.", "ドラッグすると、見る向きが変わります。"],
-  facts: ["Facts", "データ"],
-  use: ["Put it in your page", "ページに置く"],
-  none: ["no source read gives it", "出典が見つかっていません"],
-  source: ["source", "出典"],
-  first: ["First sailed or used", "就航・初使用"],
-  waiting: ["Bringing the ship in…", "船を読み込んでいます…"],
-  failed: ["The ship could not be loaded. Choose it again.", "読み込めませんでした。もう一度選んでください。"],
-} as const satisfies Record<string, Pair>;
-export type Word = keyof typeof WORDS;
-
-export const KINDS: Record<ShipKind, Pair> = {
-  cruise: ["Cruise ships", "クルーズ客船"],
-  liner: ["Ocean liner", "定期客船"],
-  ferry: ["Ferry", "フェリー"],
-  landing: ["Rocket landing ships", "ロケット着地船"],
-  recovery: ["Recovery ships", "回収船"],
-};
-export const VIEW_NAMES: Record<View, Pair> = {
-  whole: ["Whole ship", "全体"],
-  side: ["Side", "横"],
-  bow: ["Bow", "船首"],
-  stern: ["Stern", "船尾"],
-  decks: ["Decks", "デッキ"],
-  above: ["From above", "真上"],
-};
-/** The names of the figures that the facts table shows; `metres` for those that are lengths. */
-export const FIGURES: Record<string, Pair> = {
-  "Hull length": ["Length", "全長"],
-  "Hull width": ["Width of the hull", "船体の幅"],
-  "Deck width": ["Width of the deck", "デッキの幅"],
-  "Deck length": ["Length of the deck", "デッキの長さ"],
-  "Widest point": ["Widest point", "最大幅"],
-  "Hull depth": ["Depth of the hull", "船体の深さ"],
-  Draught: ["Depth in the water", "喫水"],
+export const TEXTS = {
+  en: {
+    name: "Fune Ships",
+    what: "3D ships for three.js, with sourced facts",
+    description: "Large cruise liners, the Titanic, a ferry, rocket landing ships and recovery ships in metres, as 3D models you can put in your own page.",
+  },
+  ja: { name: "船 Fune Ships", what: "three.js で使える3Dの船", description: "大型クルーズ客船、タイタニック、フェリー、ロケット着地船、回収船を、実寸の3Dモデルにしました。自分のページにも置けます。" },
 };
 
-const pick = (language: Language, pair: Pair): string => pair[language === "ja" ? 1 : 0];
-export const say = (language: Language, word: Word): string => pick(language, WORDS[word]);
-export const both = pick;
+export const WORDS = {
+  en: {
+    pitch: "Cruise liners, the Titanic and rocket landing ships in metres, as 3D models with sourced facts.",
+    name: "“船” (fune) is Japanese for a ship.",
+    nameLink: "About the name",
+    lineupTab: "Line-up",
+    sourcesTab: "Sources",
+    choose: "Choose a ship",
+    turnHint: "Drag to turn it. Pinch or scroll to zoom.",
+    no3d: "This browser cannot show 3D. The facts and the code still work.",
+    failed: "The ship could not be loaded. Choose it again.",
+    waiting: "Bringing the ship in…",
+    lightGroup: "Light and model",
+    light: "Light",
+    day: "Day",
+    night: "Lights on",
+    detail: "Model",
+    near: "Detailed",
+    far: "Light, for the distance",
+    view: "View",
+    whole: "Whole ship",
+    side: "Side",
+    bow: "Bow",
+    stern: "Stern",
+    decks: "Decks",
+    above: "From above",
+    details: "Details",
+    code: "Use it in your code",
+    copy: "Copy",
+    length: "Length",
+    width: "Width of the hull",
+    deckWidth: "Width of the deck",
+    widest: "Widest point",
+    depth: "Depth of the hull",
+    draught: "Depth in the water",
+    first: "First sailed or used",
+    unknown: "No source found yet",
+    source: "Source",
+    credit: "Credit",
+    find: "Search ships",
+    searchExample: "Name or kind, e.g. Titanic",
+    filters: "Filters",
+    clearFilters: "Clear",
+    count: "{shown} of {total} ships",
+    removeFilter: "Remove {filter}",
+    none: "No ships match.",
+    all: "All",
+    any: "Any",
+    kind: "Kind",
+    cruise: "Cruise ships",
+    liner: "Ocean liner",
+    ferry: "Ferry",
+    landing: "Landing ships",
+    recovery: "Recovery ships",
+    under100: "Under 100 m",
+    to200: "100 to 200 m",
+    over200: "Over 200 m",
+    sort: "Sort",
+    sortName: "Name",
+    ascending: "Ascending",
+    descending: "Descending",
+    lineupLede: "All at one scale, the longest first. Each is drawn from its water line up.",
+    ruler: "100 m",
+    sourcesLede: "What each model is made from, and where each figure comes from.",
+    rule: "All but one of the models are our own work. Gabriella is by FHA_studios, under CC BY 4.0.",
+    madeFrom: "Made from",
+    figures: "Figures from",
+    notice: "Notice and licence",
+    guides: "Guides",
+    useLede: "Put a ship in your own page.",
+  },
+  ja: {
+    pitch: "クルーズ客船、タイタニック、ロケット着地船などを、出典のあるデータと一緒に実寸の3Dモデルにしました。",
+    name: "「船」は、水の上を進む乗り物のことです。",
+    nameLink: "名前について",
+    lineupTab: "並べて比べる",
+    sourcesTab: "出典",
+    choose: "船を選ぶ",
+    turnHint: "ドラッグで回せます。ピンチやスクロールで拡大・縮小できます。",
+    no3d: "このブラウザーでは3Dを表示できません。データとコードは見られます。",
+    failed: "読み込めませんでした。もう一度選んでください。",
+    waiting: "船を読み込んでいます…",
+    lightGroup: "光とモデル",
+    light: "光",
+    day: "昼",
+    night: "明かりをつける",
+    detail: "モデル",
+    near: "詳しい",
+    far: "軽い（遠景用）",
+    view: "見る場所",
+    whole: "全体",
+    side: "横",
+    bow: "船首",
+    stern: "船尾",
+    decks: "甲板",
+    above: "真上",
+    details: "詳しい情報",
+    code: "コードで使う",
+    copy: "コピー",
+    length: "全長",
+    width: "船体の幅",
+    deckWidth: "甲板の幅",
+    widest: "最大幅",
+    depth: "船体の深さ",
+    draught: "喫水",
+    first: "就航・初使用",
+    unknown: "出典が見つかっていません",
+    source: "出典",
+    credit: "クレジット",
+    find: "船を検索",
+    searchExample: "名前や種類で検索（例：タイタニック）",
+    filters: "絞り込み",
+    clearFilters: "クリア",
+    count: "{total}隻中{shown}隻",
+    removeFilter: "「{filter}」を外す",
+    none: "条件に合う船はありません。",
+    all: "すべて",
+    any: "指定なし",
+    kind: "種類",
+    cruise: "クルーズ客船",
+    liner: "定期客船",
+    ferry: "フェリー",
+    landing: "着地船",
+    recovery: "回収船",
+    under100: "100 m 未満",
+    to200: "100〜200 m",
+    over200: "200 m より長い",
+    sort: "並べ替え",
+    sortName: "名前",
+    ascending: "昇順",
+    descending: "降順",
+    lineupLede: "すべて同じ縮尺で、長い順に並べています。水面から上の姿です。",
+    ruler: "100 m",
+    sourcesLede: "それぞれのモデルのもとになった資料と、数字の出典です。",
+    rule: "1隻を除いて、モデルはすべて独自に作ったものです。ガブリエラは FHA_studios の作品（CC BY 4.0）です。",
+    madeFrom: "形のもと",
+    figures: "数字の出典",
+    notice: "出典とライセンス",
+    guides: "ガイド",
+    useLede: "自分のページに船を置けます。",
+  },
+};
+
+export type Language = keyof typeof WORDS;
+export type Word = keyof (typeof WORDS)["en"];
+
+export const CREDITS = {
+  en: "Models made for this package. Gabriella: FHA_studios, CC BY 4.0, changed.",
+  ja: "モデルはこのパッケージのために作ったものです。ガブリエラ：FHA_studios（CC BY 4.0、改変あり）。",
+};
+
+export const KINDS = ["cruise", "liner", "ferry", "landing", "recovery"] as const satisfies readonly ShipKind[];
+
+/** Pixels for a metre in the side views, demo/pictures/<id>.side.webp. */
+export const SIDE_SCALE = 4;
+
+/** The sizes that the page shows, and the word for each. */
+export const SIZES: Readonly<Record<string, Word>> = {
+  "Hull length": "length",
+  "Hull width": "width",
+  "Deck width": "deckWidth",
+  "Widest point": "widest",
+  "Hull depth": "depth",
+  Draught: "draught",
+};
+
+/** What a ship's first date is of, in Japanese; the data has the English. */
+export const BRIEFS_JA: Readonly<Record<string, string>> = {
+  "maiden voyage": "処女航海",
+  "first voyage": "最初の航海",
+  "entered service": "就役",
+  "first use": "初使用",
+  "first sea trials": "最初の海上試験",
+  "first landing attempt": "最初の着地の試み",
+  "first landing": "最初の着地",
+  "not yet": "未就役",
+  "first catch": "最初の捕獲",
+  delivered: "引き渡し",
+  "launched at the shipyard": "造船所で進水",
+  "first year": "最初の年",
+  "first year with SpaceX": "スペースXでの最初の年",
+  "first seen at work": "最初に仕事が確認された日",
+  "first month with Blue Origin": "ブルーオリジンでの最初の月",
+};
+
 export const nameOf = (language: Language, ship: Ship): string => (language === "ja" ? (ship.nameJa ?? ship.name) : ship.name);
+export const lengthOf = (ship: Ship): number => ship.sizes["Hull length"].value ?? 0;

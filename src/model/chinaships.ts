@@ -1,10 +1,10 @@
 // China's two recovery ships: Xingji Guihang, a barge with a clear deck between two blast walls, and Linghangzhe, which has a tall frame that catches a stage on wires.
 // Lengths and widths are sourced; the rest is measured from photographs against them. No name, mark or logo is drawn. The part's axis is the middle of the ship, y = 0 is the keel, +x is the bow and +z the starboard side.
 import { beam, container } from "./droneship.ts";
-import { cyl, pipe, ring, slab, span } from "./solids.ts";
 import type { MaterialName } from "./materials.ts";
 import type { Frame, Piece, Vec3 } from "./pieces.ts";
 import { ball, hull, mix, windows } from "./recoveryship.ts";
+import { cyl, pipe, ring, slab, span } from "./solids.ts";
 
 type Point = readonly [number, number];
 const SIDES = [1, -1] as const;
@@ -45,8 +45,29 @@ const fence = (outline: readonly Point[], y: number, skip = -1): Piece[] => [rai
   return i === skip ? [] : [[[x, y, z], [a, y, b]] as const];
 }))];
 
+/**
+ * The size of Xingji Guihang, in metres.
+ *
+ * @example
+ * ```ts
+ * import { XINGJI } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(XINGJI.length); // metres
+ * ```
+ */
 export const XINGJI = { length: 100, width: 42, depth: 6.5, top: 21 };
 
+/**
+ * Xingji Guihang, a landing barge.
+ *
+ * @returns the pieces: metres, the keel at y = 0, the bow towards +x and starboard towards +z
+ * @example
+ * ```ts
+ * import { meshOf, xingjiGuihang } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(meshOf(xingjiGuihang()).size); // how many materials
+ * ```
+ */
 export function xingjiGuihang(): Piece[] {
   const [half, D] = [XINGJI.width / 2, XINGJI.depth];
   const out: Piece[] = hull({ length: XINGJI.length, beam: XINGJI.width, deck: D, band: 4.7, round: 41, rake: 3.6, bluff: true, paint: ["ship-red", "house-white"], breaks: [38, 42], top: (x) => D + 0.15 + (x < 38 ? 0 : x < 42 ? (x - 38) * 0.22 : 0.88) });
@@ -102,6 +123,16 @@ function along(a: Point, b: Point): { u: Vec3; v: Vec3; w: Vec3 } {
 }
 const flat = (wide: number, tall: number): Point[] => [[-wide / 2, -tall / 2], [wide / 2, -tall / 2], [wide / 2, tall / 2], [-wide / 2, tall / 2]];
 
+/**
+ * The size of Linghangzhe, in metres, with the heights of its deck and of its catching frame.
+ *
+ * @example
+ * ```ts
+ * import { LINGHANGZHE } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(LINGHANGZHE.top); // metres
+ * ```
+ */
 export const LINGHANGZHE = { length: 144, width: 50, deck: 8.8, top: 78 };
 /** The catching frame: its legs' places, their thickness, and the top of its ring. */
 const LEGS = { x: [-27, 31], z: 22, wide: 4.8, top: 76, under: 66.5 } as const;
@@ -131,6 +162,17 @@ function truss(a: Vec3, b: Vec3, wide: number, tall: number, bays: number, chord
   return [...out, bars(STEEL, thin)];
 }
 
+/**
+ * Linghangzhe, with the frame that catches a rocket stage.
+ *
+ * @returns the pieces: metres, the keel at y = 0, the bow towards +x and starboard towards +z
+ * @example
+ * ```ts
+ * import { linghangzhe, meshOf } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * console.log(meshOf(linghangzhe()).size); // how many materials
+ * ```
+ */
 export function linghangzhe(): Piece[] {
   const D = LINGHANGZHE.deck;
   const H = 18.9;

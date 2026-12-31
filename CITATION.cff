@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use Fune Ships, please cite it, and credit FHA_studios where you show Gabriella (NOTICE.md)."
+repository-artifact: "https://www.npmjs.com/package/@johnmorrisdotca/fune-ships"
+title: "Fune Ships"
+abstract: "33 ships in metres as 3D models for three.js, among them large cruise liners, the Titanic and the ships that rocket stages land on, each with facts that name their sources."
+type: software
+authors:
+  - family-names: Morris
+    given-names: John
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-31"
+repository-code: "https://github.com/johnmorrisdotca/fune-ships"
+url: "https://johnmorrisdotca.github.io/fune-ships/"
+keywords:
+  - "ships"
+  - "boats"
+  - "cruise-ship"
+  - "ocean-liner"
+  - "titanic"
+  - "ferry"
+  - "drone-ship"
+  - "rocket-landing"
+  - "threejs"
+  - "webgl"
+  - "3d"
+  - "3d-models"
+  - "gltf"
+  - "glb"
+  - "to-scale"
+  - "typescript"
+  - "船"
+  - "客船"
+  - "クルーズ船"
+  - "タイタニック"
+  - "3Dモデル"

@@ -1,11 +1,22 @@
 // The eleven liners: the two largest classes of each of five lines, with both of the first two ships of the largest class of all. Lengths, widths and draughts are in src/data with their sources. Heights over the water, and where each thing stands on the decks, are judged by eye from
 // photographs and the lines' published deck descriptions. No name, mark or logo is drawn, and the colours painted on the hulls are this package's own plain shapes.
-import { type Deck, type Well, boats, bridge, deck, edge, floor, hatch, hull, hullShape, ports, rail, ribbon, row, type Shape, type Side } from "./body.ts";
-import { helix, Mesh, mix, oval, type P2, rect, rng, smooth, spline, steps, TAU, type V3 } from "./kit.ts";
+import { boats, bridge, type Deck, deck, edge, floor, hatch, hull, hullShape, ports, rail, ribbon, row, type Shape, type Side, type Well } from "./body.ts";
 import { furnish } from "./furnish.ts";
+import { helix, Mesh, mix, oval, type P2, rect, rng, smooth, spline, steps, TAU, type V3 } from "./kit.ts";
 import type { Mat } from "./materials.ts";
 import * as T from "./tops.ts";
 
+/**
+ * The id of a detailed liner.
+ *
+ * @example
+ * ```ts
+ * import { type LinerId, liner } from "@johnmorrisdotca/fune-ships/liners";
+ *
+ * const id: LinerId = "norwegian-aqua";
+ * console.log(liner(id, "coarse").triangles);
+ * ```
+ */
 export type LinerId = "icon-of-the-seas" | "star-of-the-seas" | "utopia-of-the-seas" | "msc-world-america" | "msc-euribia" | "carnival-jubilee" | "carnival-panorama" | "norwegian-encore" | "norwegian-aqua" | "star-princess" | "discovery-princess";
 type Rng = T.Rng;
 interface Plan { L: number; B: number; D: number; seed: number; widest: number; rake: number; entry: readonly [number, number]; sheer: number; edge: number; paint: Mat; bow?: Mat; stern?: number; counter?: number; lip?: number; flat?: number; leave?: readonly string[]; from?: number; winches?: boolean }
@@ -40,9 +51,29 @@ function portRows(q: Yard, f0: number, f1: number, ys: readonly number[], pitch 
 interface Sister { L: number; B: number; D: number; seed: number; tubs: number; ball: readonly Mat[]; slides: readonly Mat[]; ground: readonly Mat[] }
 const ICON: Sister = { L: 364.75, B: 48.47, D: 9.25, seed: 7, tubs: 2, ball: ["orange", "yellow", "white", "teal"], slides: ["purple", "teal", "orange", "pink", "yellow", "lime"], ground: ["yellow", "pink", "teal"] };
 const STAR: Sister = { L: 364.83, B: 48.48, D: 9.4, seed: 11, tubs: 3, ball: ["red", "green", "hull-sky", "red"], slides: ["blue", "orange", "purple", "red", "pink", "green"], ground: ["pink", "purple", "yellow"] };
-/** The heights of the two sisters' decks over the keel: the boats, the garden at the stern, and the pools on top. Cabins are 3 m from floor to floor. */
+/**
+ * The heights of the decks of Icon and Star of the Seas over the keel, in metres: the boats, the garden at the stern, and the pools on top. Cabins are 3 m from floor to floor.
+ *
+ * @example
+ * ```ts
+ * import { ICON_DECKS } from "@johnmorrisdotca/fune-ships/liners";
+ *
+ * console.log(ICON_DECKS.top); // 50
+ * ```
+ */
 export const ICON_DECKS = { boats: 21.4, garden: 29, top: 50, storey: 3 } as const;
-/** The pool that hangs between the two cabin wings at the stern, in the part named `hung-pool`: its ends, half its width, its foot and its water. */
+/**
+ * The pool that hangs between the two cabin wings at the stern, in the part named `hung-pool`: its ends, half its width, its foot and its water.
+ *
+ * @example
+ * ```ts
+ * import { HUNG_POOL, liner } from "@johnmorrisdotca/fune-ships/liners";
+ *
+ * // leave the pool out, to put your own water there
+ * const ship = liner("star-of-the-seas", "coarse", ["hung-pool"]);
+ * console.log(ship.triangles, HUNG_POOL.water);
+ * ```
+ */
 export const HUNG_POOL = { x0: -164.5, x1: -153, half: 8.4, foot: 45.8, water: 50.9 } as const;
 
 /** One of the two cabin wings at the stern, storey by storey, rounded on both its corners. */
@@ -363,9 +394,33 @@ function discovery(fine: boolean) {
 }
 
 const YARD: Readonly<Record<LinerId, (fine: boolean, leave?: readonly string[]) => Mesh>> = { "icon-of-the-seas": icon, "star-of-the-seas": star, "utopia-of-the-seas": utopia, "msc-world-america": worldAmerica, "msc-euribia": euribia, "carnival-jubilee": jubilee, "carnival-panorama": panorama, "norwegian-encore": encore, "norwegian-aqua": aqua, "star-princess": starPrincess, "discovery-princess": discovery };
+/**
+ * The ids of the detailed liners.
+ *
+ * @example
+ * ```ts
+ * import { LINER_IDS } from "@johnmorrisdotca/fune-ships/liners";
+ *
+ * console.log(LINER_IDS.length); // 11
+ * ```
+ */
 export const LINER_IDS = Object.keys(YARD) as LinerId[];
 const FITTING: Readonly<Record<LinerId, readonly [number, Mat, Mat, Mat]>> = { "icon-of-the-seas": [307, "cloth-blue", "white", "hull-sky"], "star-of-the-seas": [313, "cloth-blue", "white", "hull-sky"], "utopia-of-the-seas": [311, "cloth-blue", "white", "blue"], "msc-world-america": [323, "dark", "white", "white"], "msc-euribia": [331, "cloth-blue", "white", "white"], "carnival-jubilee": [341, "cloth-blue", "red", "white"], "carnival-panorama": [353, "cloth-blue", "blue", "yellow"], "norwegian-encore": [361, "cloth-blue", "blue", "white"], "norwegian-aqua": [371, "teal", "blue", "blue"], "star-princess": [383, "cloth-blue", "white", "blue"], "discovery-princess": [397, "cloth-blue", "blue", "white"] };
-/** One liner as triangles, by material. `fine` has every cabin, lounger and guest; the coarse one is for a distance. */
+/**
+ * One liner as triangles, by material.
+ *
+ * @param id - the liner's id
+ * @param level - `fine` has every cabin, lounger and guest; `coarse` is for a distance
+ * @param leave - the names of the parts to leave out, such as `hung-pool`
+ * @returns the triangles, by material
+ * @example
+ * ```ts
+ * import { liner } from "@johnmorrisdotca/fune-ships/liners";
+ *
+ * const ship = liner("star-of-the-seas", "coarse");
+ * console.log(ship.triangles, [...ship.buckets.keys()]);
+ * ```
+ */
 export const liner = (id: LinerId, level: "fine" | "coarse" = "fine", leave: readonly string[] = []): Mesh => {
   const m = YARD[id](level === "fine", leave), [seed, cloth, a, b] = FITTING[id];
   furnish(m, rng(seed), { from: 24, x0: -188, x1: 170, cloth, shade: [a, b] }); return m;

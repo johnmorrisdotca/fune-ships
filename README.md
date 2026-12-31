@@ -44,7 +44,7 @@ ship.root.position.y = -ship.water; // the sea is at 0
 scene.add(ship.root);
 ```
 
-A whole page is in [examples/vite](examples/vite), and one without a build in [examples/cdn](examples/cdn).
+A whole page is in [examples/vite](examples/vite), one without a build in [examples/cdn](examples/cdn).
 
 ページ全体の例は [examples/vite](examples/vite) に、ビルドなしの例は [examples/cdn](examples/cdn) にあります。
 
@@ -305,7 +305,7 @@ A screen reader cannot see into a canvas, so give it `role="img"` and a label. `
 
 ## Browser support / 対応ブラウザー
 
-Any current browser with WebGL 2, three.js 0.170 or later, and Node 22 or later for scripts.
+A current browser with WebGL 2, three.js 0.170 or later, and Node 22 or later for scripts.
 
 WebGL 2 に対応した最近のブラウザーと、three.js 0.170 以上が必要です。スクリプトで使う場合は Node 22 以上が必要です。
 

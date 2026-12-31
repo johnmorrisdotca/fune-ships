@@ -54,7 +54,7 @@ Template: kazoku-ui templates/AGENTS.md. When adopting it, copy it to the repo r
 
 3D ships for three.js, with sourced facts. `CONTRIBUTING.md` holds the rules of the code.
 
-- **Every ship, boat and landing vessel of the family lives here.** `uchusen-rockets` keeps the stages, the landing pads and the flights; `suizokukan-aquarium` keeps its scenes.
+- **Every ship, boat and landing vessel of the family lives here.** `uchusen-rockets` keeps the stages, the landing pads and the flights; the aquarium app keeps its own scenes.
 - **Gabriella is CC BY 4.0.** Wherever this ship is shown, the maker is named.
 - **Clear origin only.** A downloaded model stays out until it is known who first made it and under what licence.
 - **Check pictures before a commit** for records that a tool has signed into them. Pictures in `docs/images` are taken from the demo by `pnpm pictures`.

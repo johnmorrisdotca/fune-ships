@@ -1,0 +1,46 @@
+# Contributing
+
+Thank you for helping. Bug reports, ideas and pull requests are welcome in the [issues](https://github.com/johnmorrisdotca/fune-ships/issues).
+
+## The rules
+
+- **Every figure names its source.** What no source gives is blank, never estimated. A height that is only judged, for a scene, goes into `src/data/water.ts`.
+- **A model says what it is made from.** `drawnFrom` tells what was measured and what was judged by eye.
+- **Somebody else's model needs a clear licence** that allows changes and sale: CC0, CC BY or MIT. It goes into `models/`, with its maker in `src/data/credits.ts` and `NOTICE.md`. When it is not clear who first made it, it stays out.
+- **No names, logos, flags or hull artworks** on any ship.
+- **Metres, keel at y = 0, bow towards +x, starboard towards +z,** and the middle of the hull at x = 0.
+- **The same code gives the same ship.** No clock and no `Math.random`.
+- **No two surfaces in one place,** where they would flicker; a test holds it for the liners.
+- **People read English and Japanese.** Each ship's line and every word of the demo have both.
+- **Uchusen Rockets draws from `./pieces`.** The names and looks in `src/model/materials.ts` are the same there. A change to a landing ship's shape changes it in both.
+- **Ports.** This package uses 8550 to 8574: the demo on 8550, the tests on 8551. Stop a server by its process id, never by name.
+- **Needs Node 22.18 or later** to work on it. The TypeScript uses only syntax that can be erased, `import type` for types and `.ts` on relative imports.
+
+## Where things are
+
+| | |
+|---|---|
+| `src/ships.ts`, `src/data/` | the catalogue, the facts, their sources and the credits |
+| `src/three.ts` | `loadShip` |
+| `src/pieces.ts`, `src/model/` | the ships built from simple pieces, and how pieces become triangles |
+| `src/liners.ts`, `src/liners/` | the eleven detailed liners |
+| `scripts/detail/` | the detailed Titanic |
+| `scripts/models.ts`, `scripts/make-assets.ts` | every ship as a `.glb`, written into `dist/assets` by the build |
+| `models/` | models that are not our own |
+
+## Commands
+
+```sh
+pnpm dev            # the demo on http://127.0.0.1:8550/
+pnpm check          # lint, file lengths, strict types, build, the packed package, tests with coverage
+pnpm test:demo      # the demo in a real browser: use, accessibility, and that it never freezes a machine
+pnpm test:usage     # the example page against the packed package
+pnpm verify         # check and test:demo
+pnpm models:pack    # pack what is in models/
+```
+
+`CHROMIUM=/path/to/chromium pnpm test:demo` uses a browser that is already installed. Coverage floors are in `vitest.config.ts` and only rise.
+
+## Commits and pull requests
+
+[Conventional Commits](https://www.conventionalcommits.org/), subjects up to 50 characters. One change per pull request, with a line in `CHANGELOG.md` under **Unreleased**.

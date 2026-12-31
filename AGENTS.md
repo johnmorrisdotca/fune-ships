@@ -46,7 +46,7 @@ Template: kazoku-ui templates/AGENTS.md. When adopting it, copy it to the repo r
 | Repo | `johnmorrisdotca/fune-ships` |
 | Board | not set up yet |
 | Title prefix and `--area` | `fune-ships` |
-| Ports | 8550 to 8574: 8550 the demo, 8551 the tests, 8552 the example page, 8553 and up anything else (provisional: to be entered in the family's table) |
+| Ports | 9700 to 9724: 9700 the demo, 9701 the tests, 9702 the example page, 9703 and up anything else |
 | Checks before a push | `pnpm check` (with `test:usage`), `pnpm test:demo` (with the freeze test) |
 | Release | `release.yml` → `reusable-release.yml` (first publish needs John's approval) |
 

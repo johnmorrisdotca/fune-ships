@@ -13,7 +13,7 @@ Thank you for helping. Bug reports, ideas and pull requests are welcome in the [
 - **No two surfaces in one place,** where they would flicker; a test holds it for the liners.
 - **People read English and Japanese.** Each ship's line and every word of the demo have both; the Japanese of the notes is in `src/data/japanese.ts`.
 - **Uchusen Rockets draws from `./pieces`.** The names and looks in `src/model/materials.ts` are the same there. A change to a landing ship's shape changes it in both.
-- **Ports.** This package uses 8550 to 8574: the demo on 8550, the tests on 8551. Stop a server by its process id, never by name.
+- **Ports.** This package uses 9700 to 9724: the demo on 9700, the tests on 9701. Stop a server by its process id, never by name.
 - **Needs Node 22.18 or later** to work on it. The TypeScript uses only syntax that can be erased, `import type` for types and `.ts` on relative imports.
 
 ## Where things are
@@ -33,7 +33,7 @@ Thank you for helping. Bug reports, ideas and pull requests are welcome in the [
 ## Commands
 
 ```sh
-pnpm site && pnpm preview   # the demo and the guides on http://127.0.0.1:8550/
+pnpm site && pnpm preview   # the demo and the guides on http://127.0.0.1:9700/
 pnpm check                  # lint, file lengths, types, every example, the packed package, tests with coverage, the guides and the README
 pnpm test:demo              # the demo in a real browser: use, accessibility, and that it never freezes a machine
 pnpm test:usage             # only the examples, against the packed package

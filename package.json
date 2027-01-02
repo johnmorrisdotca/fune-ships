@@ -1,7 +1,7 @@
 {
   "name": "@johnmorrisdotca/fune-ships",
   "version": "0.2.0",
-  "description": "Fune Ships 船 — 3D ships for three.js, with sourced facts: cruise liners, the Titanic, a ferry, rocket landing ships and recovery ships, all in metres.",
+  "description": "Fune Ships 船 — 3D ships for three.js, with sourced facts: cruise liners, the Titanic, ferries, small boats, rocket landing ships and recovery ships, all in metres.",
   "keywords": [
     "ships",
     "boats",

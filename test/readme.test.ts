@@ -6,7 +6,7 @@ import { SHIPS } from "../src/index.ts";
 
 describe("the README's table of ships", () => {
   it("has every ship with its length, in the order of the catalogue", () => {
-    const rows = [...readFileSync("README.md", "utf8").matchAll(/^\| `([a-z0-9-]+)` \| ([\d.]+) m/gm)].map(([, id, length]) => [id, Number(length)]);
+    const rows = [...readFileSync("README.md", "utf8").matchAll(/^\| `([a-z0-9-]+)` \| (?:([\d.]+) m|—)/gm)].map(([, id, length]) => [id, length ? Number(length) : null]);
     expect(rows).toEqual(SHIPS.map(({ id, sizes }) => [id, sizes["Hull length"].value]));
   });
 });

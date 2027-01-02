@@ -39,9 +39,40 @@ console.log(waterOf("titanic")); // { height: 10.54, judged: false }
 console.log(waterOf("bob").judged); // true
 ```
 
+## 水面に穴を開ける
+
+小型船4隻と港内フェリーでは、`waterlineOf(id)` で水面の高さ、`judged`、メートル単位の `[x, z]` の点列が得られます。最後の点を最初の点につなぎます。詳しいモデルと軽いモデルの輪郭は同じです。ここでは水面の高さを0にします。x軸の周りに回すと平面の第2座標が −z になるので、パスには `-z` を使います。この例の空のグループの代わりに、`loadShip("gondola")` で読み込んだ船の `root` を使ってください。
+
+```js
+import { Group, Mesh, MeshStandardMaterial, Path, Scene, Shape, ShapeGeometry, Vector2 } from "three";
+import { waterlineOf } from "@johnmorrisdotca/fune-ships";
+
+const scene = new Scene();
+const root = new Group();
+const { height, outline } = waterlineOf("gondola");
+root.position.y = -height;
+
+const sea = new Shape([
+  new Vector2(-50, -50), new Vector2(50, -50),
+  new Vector2(50, 50), new Vector2(-50, 50),
+]);
+sea.holes.push(new Path(outline.map(([x, z]) => new Vector2(x, -z))));
+const water = new Mesh(new ShapeGeometry(sea), new MeshStandardMaterial({ color: 0x147c81 }));
+water.rotation.x = -Math.PI / 2;
+scene.add(root, water);
+```
+
+船を動かすときは穴も一緒に動かします。輪郭は船体に沿っているので、櫂や船外機は水に入ります。
+
+## 動く部品と色
+
+`boat.root.getObjectByName("oar")` でゴンドラの櫂を探せます。各部品はそれぞれの回転中心を軸に動きます。サンパンには `scull`、作業船には `motor` と `helm`、フェリーには `helm`、`propeller`、`rudder`、`port-door`、`starboard-door` があります。ドアと舵はy軸、プロペラはx軸の周りに回します。
+
+ゴンドラの座席やサンパンの船体の色を変えるには、読み込んだ船のメッシュから `boat-cloth` または `sampan-paint` という名前の材質を探して、色を設定します。
+
 ## three.js なしで形を使う
 
-`./pieces` には、23隻が単純なデータで入っています。[Uchusen Rockets](https://github.com/johnmorrisdotca/uchusen-rockets) の着地船も同じ形です。
+`./pieces` には、28隻が単純なデータで入っています。[Uchusen Rockets](https://github.com/johnmorrisdotca/uchusen-rockets) の着地船も同じ形です。
 
 ```js
 import { boundsOf, meshOf, piecesOf } from "@johnmorrisdotca/fune-ships/pieces";

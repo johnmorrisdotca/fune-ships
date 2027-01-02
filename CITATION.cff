@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use Fune Ships, please cite it, and credit FHA_studios where you show Gabriella (NOTICE.md)."
 repository-artifact: "https://www.npmjs.com/package/@johnmorrisdotca/fune-ships"
 title: "Fune Ships"
-abstract: "33 ships in metres as 3D models for three.js, among them large cruise liners, the Titanic and the ships that rocket stages land on, each with facts that name their sources."
+abstract: "38 ships in metres as 3D models for three.js, among them large cruise liners, the Titanic, small boats and the ships that rocket stages land on, each with facts that name their sources."
 type: software
 authors:
   - family-names: Morris

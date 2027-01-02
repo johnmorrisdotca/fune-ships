@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added
+
+- A gondola, a sampan, a tea boat, an electric workboat and a harbour ferry, each with a full and a light model. The tea boat and harbour ferry are original designs. / ゴンドラ、サンパン、茶舟、電動作業船、港内フェリーを追加しました。どの船にも詳しいモデルと軽いモデルがあります。茶舟と港内フェリーは独自の設計です。
+- The small boats kind (`boat`), with English and Japanese names, descriptions and source notes. / 小型船（`boat`）の種類を追加しました。船の名前、紹介文、出典の説明は英語と日本語で読めます。
+- `waterlineOf(id)` gives the height and hull outline for cutting a hole in the water around each new boat. / `waterlineOf(id)` で、新しい船の周りの水面に穴を開けるための高さと船体の輪郭が得られます。
+- Named pivots for the oar, scull, motor, wheels, propeller, rudder and doors. / 櫂、櫓、船外機、舵輪、プロペラ、舵、ドアに名前付きの回転中心を設けました。
+
+### Changed
+
+- The demo shows a dash for unknown lengths and scales the ruler to the boats shown. / デモでは全長が不明な船は「—」で示し、表示する船に合わせて目盛りの長さを変えます。
+
 ## [0.2.0] - 2026-12-31
 
 ### Added

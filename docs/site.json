@@ -8,8 +8,8 @@
     "ja": "「船」は、水の上を進む乗り物のことです。"
   },
   "pitch": {
-    "en": "Cruise liners, the Titanic and rocket landing ships in metres, as 3D models with sourced facts.",
-    "ja": "クルーズ客船、タイタニック、ロケット着地船などを、出典のあるデータと一緒に実寸の3Dモデルにしました。"
+    "en": "Cruise liners, the Titanic, small boats and rocket landing ships in metres, with sourced facts.",
+    "ja": "クルーズ客船、タイタニック、小型船、ロケット着地船などの3Dモデルと、出典のあるデータ。単位はメートルです。"
   },
   "credits": {
     "en": "Models made for this package. Gabriella: FHA_studios, CC BY 4.0, changed.",
@@ -19,7 +19,7 @@
   "entries": {
     ".": { "en": "The catalogue: ships, facts, sources and credits", "ja": "船の一覧、データ、出典、クレジット", "platform": "browser" },
     "./three": { "en": "Ships for three.js", "ja": "three.js で使う船", "platform": "browser" },
-    "./pieces": { "en": "23 ships as plain shapes", "ja": "単純な形でできた23隻", "platform": "browser" },
+    "./pieces": { "en": "28 ships as plain shapes", "ja": "単純な形でできた28隻", "platform": "browser" },
     "./liners": { "en": "Eleven detailed liners as triangles", "ja": "詳しい客船11隻の三角形", "platform": "browser" }
   }
 }

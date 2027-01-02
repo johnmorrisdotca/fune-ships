@@ -52,10 +52,10 @@ export function rig(parts: Piece[], fine: boolean) {
     round("steel", [mast, (head + deck) / 2 + 0.008, 0], 0.091, head - deck - 0.016, fine ? 16 : 8),
     round("dark", [mast, deck + 0.086, 0], 0.154, 0.18),
     round("stern-light", [mast, head + 0.075, 0], 0.06, 0.15),
-    strut("engine-pale", [mast, boom, 0], [-4.51, boom + 0.12, 0.125], 0.125, 0.15),
-    strut("steel", [mast, head, 0], [-5.68, deck + 0.33, 0], 0.025, 0.025),
-    strut("steel", [mast, head - 0.51, 0], [5.53, deck + 0.42, 0], 0.042, 0.04),
-    strut("dark", [mast, boom, 0], [-0.88, deck + 0.86, 0], 0.048, 0.05),
+    strut("engine-pale", [mast, boom, 0], [-4.51, boom + 0.12, 0.125], 0.085, 0.09),
+    strut("steel", [mast, head, 0], [-5.68, deck + 0.33, 0], 0.008, 0.008),
+    strut("steel", [mast, head - 0.51, 0], [5.53, deck + 0.42, 0], 0.012, 0.012),
+    strut("dark", [mast, boom, 0], [-0.88, deck + 0.86, 0], 0.012, 0.012),
   );
   for (const s of sides) {
     const foot: Vec3 = [mast - 0.3, deck + 0.06, s * 1.63];
@@ -63,16 +63,16 @@ export function rig(parts: Piece[], fine: boolean) {
     for (const [y, width] of [[8.1, 1.32], [12.7, 0.93]]) {
       const end: Vec3 = [mast - 0.13, y, s * width];
       parts.push(strut("engine-pale", [mast, y - 0.14, 0], end, 0.066, 0.062));
-      parts.push(strut("steel", last, end, 0.019, 0.019));
+      parts.push(strut("steel", last, end, 0.009, 0.009));
       last = end;
     }
-    parts.push(strut("steel", last, [mast, head - 0.3, 0], 0.019, 0.019));
-    parts.push(strut("steel", [mast + 0.07, 8.14, 0], [mast + 0.23, deck + 0.08, 1.55 * s], 0.016, 0.016));
+    parts.push(strut("steel", last, [mast, head - 0.3, 0], 0.009, 0.009));
+    parts.push(strut("steel", [mast + 0.07, 8.14, 0], [mast + 0.23, deck + 0.08, 1.55 * s], 0.008, 0.008));
     const block: Vec3 = [-1.9, deck + 0.18, s * 1.47];
-    parts.push(strut("boat-cloth", [1.02, deck + 1.4, 0.21], block, 0.025, 0.025));
-    parts.push(strut("boat-cloth", block, [-2.06, 3.41, s * 0.945], 0.025, 0.025));
+    parts.push(strut("boat-cloth", [1.02, deck + 1.4, 0.21], block, 0.008, 0.008));
+    parts.push(strut("boat-cloth", block, [-2.06, 3.41, s * 0.945], 0.008, 0.008));
     parts.push(round("engine-metal", block, 0.054, 0.083, 8));
-    parts.push(strut("ivory", [-4.34, boom + 0.11, 0.12], [-3.97, deck + 0.08, s * 0.89], 0.023, 0.023));
+    parts.push(strut("ivory", [-4.34, boom + 0.11, 0.12], [-3.97, deck + 0.08, s * 0.89], 0.007, 0.007));
   }
   sail(parts, true, fine);
   sail(parts, false, fine);

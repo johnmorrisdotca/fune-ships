@@ -133,8 +133,8 @@ function fittings(parts: Piece[], fine: boolean) {
     );
   }
   parts.push(strut("steel", [5.74, 3.69, -0.024], [5.74, 3.69, 0.024], 0.026, 0.025));
-  parts.push(round("stern-light", [-5.83, 3.56, 0], 0.063, 0.106));
-  parts.push(strut("steel", [-5.83, 2.92, 0], [-5.83, 3.51, 0], 0.035, 0.035));
+  parts.push(round("stern-light", [-5.83, 3.54, 0], 0.027, 0.052, 12));
+  parts.push(strut("steel", [-5.83, 2.92, 0], [-5.83, 3.51, 0], 0.021, 0.021));
   for (const x of [-5.77, -5.49]) parts.push(box("steel", [x, 2.93, 0], [0.032, 0.11, 0.94]));
 }
 

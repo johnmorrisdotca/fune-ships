@@ -5,6 +5,10 @@ import type { Plate, Vec3 } from "./pieces.ts";
 export interface Station {
   x: number;
   bottom: number;
+  /** The bottom of a fin below the fair curve of the hull. */
+  keel?: number;
+  /** Continue the paint bands around a solid transom. */
+  paintedEnd?: boolean;
   rim: number;
   port: number;
   starboard: number;
@@ -21,7 +25,8 @@ export function section(s: Station, bands: Band[], wall = 0): Vec3[] {
     return bands.map(([width, height]) => {
       const z = sign * half * width;
       const y = s.bottom + wall + (s.rim - s.bottom - wall) * height;
-      return [s.x, y + z * height * (s.heel ?? 0), (s.centre ?? 0) + z];
+      const keel = (s.bottom - (s.keel ?? s.bottom)) * Math.max(0, 1 - height / 0.08);
+      return [s.x, y - keel + z * height * (s.heel ?? 0), (s.centre ?? 0) + z];
     });
   };
   return [...side(-1).reverse(), ...side(1)];
@@ -89,11 +94,14 @@ export function loft(stations: Station[], bands: Band[], water: number, wall: nu
     const out: Triangle[] = [];
     if (deck) {
       for (let j = 0; j < bands.length - 1; j++) {
-        if (end < 0) join(out, a[j], a[j + 1], a[last - j - 1], a[last - j]);
-        else join(out, a[j], a[last - j], a[last - j - 1], a[j + 1]);
+        const strip: Triangle[] = [];
+        if (end < 0) join(strip, a[j], a[j + 1], a[last - j - 1], a[last - j]);
+        else join(strip, a[j], a[last - j], a[last - j - 1], a[j + 1]);
+        if (stations[i].paintedEnd) faces(bands[bands.length - 2 - j][2]).push(...strip);
+        out.push(...strip);
       }
     } else cap(out, a, end > 0);
-    faces(bands[0][2]).push(...out);
+    if (!stations[i].paintedEnd) faces(bands[0][2]).push(...out);
     outside.push(...out);
     if (!deck) {
       cap(faces(bands[0][3]), b, end < 0);

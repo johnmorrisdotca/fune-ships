@@ -10,6 +10,7 @@ const liner = (line: string): string => `${line}のクルーズ客船です。�
 
 /** Each ship's note in Japanese, by its id. */
 export const NOTES_JA: Readonly<Record<string, string>> = {
+  "sailing-yacht": "サンフランシスコ湾を想定した独自の設計です。コックピットの後ろに乗り降り用の低いステップがあります。",
   sampan: "比較のために挙げた洞庭湖のサンパンの寸法は6.97メートル、1.40メートル、1.26メートルです。この数値はその舟だけのものです。",
   "tea-boat": "この茶舟は独自の設計です。船首と船尾の開口部から屋根のある茶室に入れます。",
   "electric-workboat": "オショーは20キロワットの船外機と20キロワット時の蓄電池を備えています。",
@@ -60,6 +61,7 @@ const NASA = `${GEAR}何がどこにあるかは、NASAの甲板の図面によ�
 
 /** What each model is made from, in Japanese, by the ship's id. */
 export const DRAWN_FROM_JA: Readonly<Record<string, string>> = {
+  "sailing-yacht": "船体、帆装、キール、甲板の装備はこの設計に合わせてメートル単位で描きました。水面の高さは場面に合わせて決めました。",
   sampan: "船体、喫水、編んだ屋根、備品の寸法や形は目で見て決めました。",
   "tea-boat": "船体、喫水、あずまや、家具の寸法や形は目で見て決めました。",
   "electric-workboat": "長さ、幅、喫水は紹介記事に合わせました。船体の形、操舵席、積み荷、船外機は目で見て描きました。",

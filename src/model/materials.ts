@@ -34,6 +34,13 @@ export interface MaterialSpec {
  * ```
  */
 export const MATERIALS = {
+  "sail-white": { color: "#f9f7ed", metal: 0, rough: 0.9, fill: "white" },
+  "sail-seam": { color: "#c5c8c4", metal: 0, rough: 0.88, fill: "white" },
+  "yacht-deck": { color: "#e9e6db", metal: 0, rough: 0.68, fill: "white" },
+  "yacht-hull": { color: "#f1f2ec", metal: 0.12, rough: 0.28, fill: "hull" },
+  "yacht-bottom": { color: "#243843", metal: 0.12, rough: 0.69, fill: "hull" },
+  "cabin-light": { color: "#ffce87", metal: 0, rough: 0.48, fill: "dark", glow: 1.35, glowColor: "#ffae4e" },
+  "stern-light": { color: "#f4f8ff", metal: 0, rough: 0.45, fill: "white", glow: 2.5 },
   "sampan-paint": { color: "#3d716c", metal: 0, rough: 0.65, fill: "hull" },
   cane: { color: "#bb7d3b", metal: 0, rough: 0.84, fill: "metal" },
   reed: { color: "#e0b16a", metal: 0, rough: 0.81, fill: "metal" },

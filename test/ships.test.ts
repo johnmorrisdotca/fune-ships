@@ -8,8 +8,8 @@ import { PIECE_SHIP_IDS } from "../src/pieces.ts";
 
 test("every ship is in the list once, in its order", () => {
   expect(SHIPS.map(({ id }) => id)).toEqual([...SHIP_IDS]);
-  expect(new Set(SHIP_IDS).size).toBe(38);
-  expect(["cruise", "liner", "ferry", "boat", "landing", "recovery"].map((kind) => shipsOf(kind as "cruise").length)).toEqual([12, 1, 2, 4, 9, 10]);
+  expect(new Set(SHIP_IDS).size).toBe(39);
+  expect(["cruise", "liner", "ferry", "boat", "landing", "recovery"].map((kind) => shipsOf(kind as "cruise").length)).toEqual([12, 1, 2, 5, 9, 10]);
 });
 
 test("a ship is found by its id, and a wrong id says which there are", () => {
@@ -47,7 +47,7 @@ test("every ship floats: at its sourced draught, or at a height marked as judged
   expect(waterOf("titanic")).toEqual({ height: 10.54, judged: false });
 });
 
-test("the detailed ships and the five boats have light models, and every ship is built from one thing", () => {
+test("the detailed ships and the six boats have light models, and every ship is built from one thing", () => {
   expect(SHIP_IDS.filter(hasFar)).toEqual([...SHIP_IDS.filter((id) => (LINER_IDS as readonly string[]).includes(id)), "titanic", ...SHIP_IDS.filter(isBoatId)]);
   expect([fileOf("titanic"), fileOf("titanic", "far"), fileOf("bob", "far")]).toEqual(["titanic.glb", "titanic.far.glb", "bob.glb"]);
   expect(SHIP_IDS.filter((id) => ![...LINER_IDS, ...PIECE_SHIP_IDS].includes(id as "titanic"))).toEqual(["gabriella"]);

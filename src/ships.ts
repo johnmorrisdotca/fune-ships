@@ -17,7 +17,7 @@ import { JUDGED_WATER } from "./data/water.ts";
  * ```ts
  * import { SHIP_IDS } from "@johnmorrisdotca/fune-ships";
  *
- * console.log(SHIP_IDS.length); // 38
+ * console.log(SHIP_IDS.length); // 39
  * ```
  */
 export const SHIP_IDS = [
@@ -25,7 +25,7 @@ export const SHIP_IDS = [
   "titanic", "gabriella",
   "ocisly", "jrti", "asog", "jrti-2015", "jacklyn", "roi", "linghangzhe", "xingji-guihang", "tianju",
   "bob", "doug", "shannon", "megan", "ms-tree", "ms-chief", "youll-thank-me-later", "liberty-star", "freedom-star", "harvey-stone",
-  "gondola", "sampan", "tea-boat", "electric-workboat", "harbour-ferry",
+  "gondola", "sampan", "tea-boat", "electric-workboat", "harbour-ferry", "sailing-yacht",
 ] as const;
 /**
  * The id of a ship.
@@ -56,7 +56,7 @@ export type BoatId = (typeof BOATS)[number]["id"];
  * Whether this ship has a waterline outline.
  *
  * @param id - the ship's id
- * @returns true for the four small boats and the harbour ferry
+ * @returns true for the five small boats and the harbour ferry
  * @example
  * ```ts
  * import { isBoatId, SHIP_IDS } from "@johnmorrisdotca/fune-ships";

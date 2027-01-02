@@ -72,7 +72,7 @@ export type PieceShipId = keyof typeof PIECES;
  * ```ts
  * import { PIECE_SHIP_IDS } from "@johnmorrisdotca/fune-ships/pieces";
  *
- * console.log(PIECE_SHIP_IDS.length); // 28
+ * console.log(PIECE_SHIP_IDS.length); // 29
  * ```
  */
 export const PIECE_SHIP_IDS = Object.keys(PIECES) as PieceShipId[];

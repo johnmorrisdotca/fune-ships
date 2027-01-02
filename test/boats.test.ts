@@ -6,7 +6,7 @@ import { overlaps } from "../scripts/overlap.ts";
 import { modelIo, packModel, trianglesOf } from "../scripts/pack-models.ts";
 import { isBoatId, SHIP_IDS, shipOf, waterlineOf, waterOf } from "../src/index.ts";
 import { hulls } from "../src/model/boats.ts";
-import { boundsOf, meshOf, type PieceShipId, piecesOf, type Vec3 } from "../src/pieces.ts";
+import { boundsOf, type MATERIALS, meshOf, type PieceShipId, piecesOf, type Vec3 } from "../src/pieces.ts";
 
 const boats = SHIP_IDS.filter(isBoatId);
 const key = (point: number[]) => point.map((n) => n.toFixed(8)).join(",");
@@ -113,6 +113,24 @@ test("the electric workboat uses its sourced draught and a steerable outboard", 
   const { min, max } = boundsOf(meshOf(motor));
   expect(min[1]).toBeLessThan(0.39);
   expect(max[1]).toBeGreaterThan(0.39);
+});
+
+test("the yacht keeps a fair hull over its keel, with a recessed cockpit and its own steering gear", () => {
+  const { stations, outer } = hulls["sailing-yacht"]();
+  const mid = stations.findIndex(({ x }) => x === 0);
+  const stripe = (i: number) => outer[i][2][1];
+  expect(stripe(mid)).toBeCloseTo(stripe(mid - 1), 2);
+  expect(stripe(mid)).toBeCloseTo(stripe(mid + 1), 2);
+  expect(stations[mid].bottom).toBeGreaterThan(1);
+  expect(stations[mid].keel).toBe(0);
+  for (const detail of ["near", "far"] as const) {
+    const parts = piecesOf("sailing-yacht", detail);
+    for (const name of ["helm", "rudder"]) expect(parts.some((p) => p.kind !== "lines" && p.part?.name === name)).toBe(true);
+    const buckets = meshOf(parts);
+    for (const material of ["port-light", "starboard-light", "stern-light", "cabin-light", "sail-white", "sail-seam"]) {
+      expect(buckets.has(material as keyof typeof MATERIALS)).toBe(true);
+    }
+  }
 });
 
 test("the original ferry has its own rudder, propeller and hinged doors", () => {

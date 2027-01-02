@@ -61,4 +61,14 @@ const FERRY = {
   more: {},
 } as const satisfies ShipFacts;
 
-export const BOATS = [GONDOLA, SAMPAN, TEA_BOAT, WORKBOAT, FERRY] as const;
+const YACHT = {
+  id: "sailing-yacht", kind: "boat", name: "Sailing yacht", nameJa: "セーリングヨット",
+  about: ["A single-masted cruising yacht with a deep cockpit, two sails and a wheel over the rudder.", "深いコックピットに舵輪を備え、1本のマストに2枚の帆を張ったクルージングヨットです。"],
+  first: unknown,
+  note: "This is an original design for San Francisco Bay. The cockpit opens aft onto a low boarding step.",
+  drawnFrom: "The hull, rig, keel and deck fittings are drawn in metres for this design. The waterline is set for the scene.",
+  sizes: { "Hull length": unknown, "Hull width": unknown, Draught: unknown },
+  more: {},
+} as const satisfies ShipFacts;
+
+export const BOATS = [GONDOLA, SAMPAN, TEA_BOAT, WORKBOAT, FERRY, YACHT] as const;

@@ -5,7 +5,7 @@ order: 1
 description: Put the Titanic on the sea in a three.js scene, turn her lights on, and read her facts with their sources.
 ---
 
-Fune Ships holds 38 ships as 3D models in metres, including twelve large cruise ships, the Titanic, two ferries, four small boats and ships that catch and fetch rockets. Each figure names its source. A dash marks a missing length.
+Fune Ships holds 39 ships as 3D models in metres, including twelve large cruise ships, the Titanic, two ferries, five small boats and ships that catch and fetch rockets. Each figure names its source. A dash marks a missing length.
 
 ## Install
 

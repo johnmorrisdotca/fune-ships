@@ -41,7 +41,7 @@ console.log(waterOf("bob").judged); // true
 
 ## 水面に穴を開ける
 
-小型船4隻と港内フェリーでは、`waterlineOf(id)` で水面の高さ、`judged`、メートル単位の `[x, z]` の点列が得られます。最後の点を最初の点につなぎます。詳しいモデルと軽いモデルの輪郭は同じです。ここでは水面の高さを0にします。x軸の周りに回すと平面の第2座標が −z になるので、パスには `-z` を使います。この例の空のグループの代わりに、`loadShip("gondola")` で読み込んだ船の `root` を使ってください。
+小型船5隻と港内フェリーでは、`waterlineOf(id)` で水面の高さ、`judged`、メートル単位の `[x, z]` の点列が得られます。最後の点を最初の点につなぎます。詳しいモデルと軽いモデルの輪郭は同じです。ここでは水面の高さを0にします。x軸の周りに回すと平面の第2座標が −z になるので、パスには `-z` を使います。この例の空のグループの代わりに、`loadShip("gondola")` で読み込んだ船の `root` を使ってください。
 
 ```js
 import { Group, Mesh, MeshStandardMaterial, Path, Scene, Shape, ShapeGeometry, Vector2 } from "three";
@@ -66,7 +66,7 @@ scene.add(root, water);
 
 ## 動く部品と色
 
-`boat.root.getObjectByName("oar")` でゴンドラの櫂を探せます。各部品はそれぞれの回転中心を軸に動きます。作業船とフェリーには `helm` と `propeller` があります。フェリーの舵（`rudder`）はy軸、プロペラはx軸の周りに回します。
+`boat.root.getObjectByName("oar")` でゴンドラの櫂を探せます。各部品はそれぞれの回転中心を軸に動きます。作業船とフェリーには `helm` と `propeller` があります。フェリーの舵（`rudder`）はy軸、プロペラはx軸の周りに回します。セーリングヨットの舵輪（`helm`）はx軸、舵（`rudder`）はy軸の周りに回します。
 
 ゴンドラの櫂（`oar`）とサンパンの櫓（`scull`）は、y軸の周りに左右それぞれ25度まで回せます。作業船の船外機（`motor`）は、y軸の周りに左右それぞれ35度まで回せます。プロペラ（`propeller`）は船外機の向きに合わせて、船外機のx軸の周りに回ります。フェリーの左舷のドア（`port-door`）はy軸の周りに+90度、右舷のドア（`starboard-door`）は−90度まで開きます。
 
@@ -74,7 +74,7 @@ scene.add(root, water);
 
 ## three.js なしで形を使う
 
-`./pieces` には、28隻が単純なデータで入っています。[Uchusen Rockets](https://github.com/johnmorrisdotca/uchusen-rockets) の着地船も同じ形です。
+`./pieces` には、29隻が単純なデータで入っています。[Uchusen Rockets](https://github.com/johnmorrisdotca/uchusen-rockets) の着地船も同じ形です。
 
 ```js
 import { boundsOf, meshOf, piecesOf } from "@johnmorrisdotca/fune-ships/pieces";

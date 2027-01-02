@@ -41,7 +41,7 @@ console.log(waterOf("bob").judged); // true
 
 ## A hole in the water
 
-For the five boats, `waterlineOf(id)` gives the height, `judged` and a loop of `[x, z]` points in metres. The last point joins the first. Both models use the same outline. Here the water is at zero. The turn about x takes the second coordinate of the flat shape to −z, so use `-z` in the path. Use the `root` from `loadShip("gondola")` in place of the empty group in this example.
+For the six boats, `waterlineOf(id)` gives the height, `judged` and a loop of `[x, z]` points in metres. The last point joins the first. Both models use the same outline. Here the water is at zero. The turn about x takes the second coordinate of the flat shape to −z, so use `-z` in the path. Use the `root` from `loadShip("gondola")` in place of the empty group in this example.
 
 ```js
 import { Group, Mesh, MeshStandardMaterial, Path, Scene, Shape, ShapeGeometry, Vector2 } from "three";
@@ -66,7 +66,7 @@ If the boat moves, move the hole with it. The outline follows the hull, so the o
 
 ## Moving parts and colours
 
-Use `boat.root.getObjectByName("oar")` to find the gondola's oar. Each part turns about its own pivot. Both the workboat and the ferry have `helm` and `propeller`. Turn the ferry’s `rudder` about y and its propeller about x.
+Use `boat.root.getObjectByName("oar")` to find the gondola's oar. Each part turns about its own pivot. Both the workboat and the ferry have `helm` and `propeller`. Turn the ferry’s `rudder` about y and its propeller about x. The sailing yacht has `helm` about x and `rudder` about y.
 
 Turn the gondola’s `oar` and the sampan’s `scull` about y up to 25° either way. Steer the workboat’s `motor` about y up to 35° either way. Its `propeller` turns about local x and follows the motor as it steers. Open the ferry’s `port-door` to +90° and `starboard-door` to −90° about y.
 
@@ -74,7 +74,7 @@ To tint the gondola's seat or the sampan's hull, find the material named `boat-c
 
 ## The shapes without three.js
 
-`./pieces` has 28 ships as plain data. [Uchusen Rockets](https://github.com/johnmorrisdotca/uchusen-rockets) has the same landing ships.
+`./pieces` has 29 ships as plain data. [Uchusen Rockets](https://github.com/johnmorrisdotca/uchusen-rockets) has the same landing ships.
 
 ```js
 import { boundsOf, meshOf, piecesOf } from "@johnmorrisdotca/fune-ships/pieces";

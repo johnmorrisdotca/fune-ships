@@ -4,9 +4,9 @@
 
 **Ships in metres, with a source for every figure. / 船の3Dモデルと、出典のあるデータ。単位はメートルです。**
 
-Large cruise liners, the Titanic, ferries, small boats, the ships that rocket stages land on, and the ships that fetch them: 38 ships as 3D models for three.js. One call brings a ship in, with lights for the night. The facts have no dependencies; `three` is needed only to load a ship.
+Large cruise liners, the Titanic, ferries, small boats, the ships that rocket stages land on, and the ships that fetch them: 39 ships as 3D models for three.js. One call brings a ship in, with lights for the night. The facts have no dependencies; `three` is needed only to load a ship.
 
-大型クルーズ客船、タイタニック、フェリー、小型船、ロケットが着地する船、ロケットや宇宙船を回収する船など、38隻を three.js 用の3Dモデルにしました。1回の呼び出しで船を読み込み、夜には明かりをつけられます。データだけなら、ほかのパッケージには依存しません。船を読み込むときだけ `three` が必要です。
+大型クルーズ客船、タイタニック、フェリー、小型船、ロケットが着地する船、ロケットや宇宙船を回収する船など、39隻を three.js 用の3Dモデルにしました。1回の呼び出しで船を読み込み、夜には明かりをつけられます。データだけなら、ほかのパッケージには依存しません。船を読み込むときだけ `three` が必要です。
 
 [![CI](https://github.com/johnmorrisdotca/fune-ships/actions/workflows/ci.yml/badge.svg)](https://github.com/johnmorrisdotca/fune-ships/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@johnmorrisdotca/fune-ships?color=2f5d4a)](https://www.npmjs.com/package/@johnmorrisdotca/fune-ships)
@@ -57,12 +57,12 @@ A whole page is in [examples/vite](examples/vite), one without a build in [examp
 
 ## Features / できること
 
-- 38 ships [in metres](#whats-in-it--入っているもの). A dash marks a length with no source. / 38隻のモデルはメートル単位です。全長に出典がない場合は「—」で示します。
+- 39 ships [in metres](#whats-in-it--入っているもの). A dash marks a length with no source. / 39隻のモデルはメートル単位です。全長に出典がない場合は「—」で示します。
 - [One call](#in-threejs--threejs-で使う) loads a ship and says how deep it stands in the water. / 1回の呼び出しで船を読み込み、水に沈む深さもわかります。
 - Windows, lamps and pools that [light up](#lights-for-the-night--夜の明かり) at night. / 夜には窓、照明、プールの明かりがつきます。
 - A light model of 140 to 250 KB for the Titanic and the detailed liners [in the distance](#a-ship-far-away--遠くの船). / タイタニックと詳しい客船には、遠景用に140〜250 KBの軽いモデルもあります。
 - [Facts with sources](#a-figure-and-its-source--数字とその出典): what no source gives is blank, never guessed. / 出典のあるデータ。出典が見つからない数字は空欄で、推測はしません。
-- [Waterline outlines](docs/guides/how-it-is-made.md#a-hole-in-the-water) and light models for the five new boats. / 新しい5隻には[水面での船体の輪郭](docs/guides/ja/how-it-is-made.md#水面に穴を開ける)と軽いモデルがあります。
+- [Waterline outlines](docs/guides/how-it-is-made.md#a-hole-in-the-water) and light models for the six new boats. / 新しい6隻には[水面での船体の輪郭](docs/guides/ja/how-it-is-made.md#水面に穴を開ける)と軽いモデルがあります。
 - [Plain shapes](#the-shapes-without-threejs--threejs-なしで形を使う) for those who draw without three.js. / three.js を使わない人のための、形だけのデータもあります。
 - Names, descriptions and notes in English and Japanese. / 名前、紹介文、説明は英語と日本語の両方。
 
@@ -108,6 +108,7 @@ A whole page is in [examples/vite](examples/vite), one without a build in [examp
 | `tea-boat` | — | Tea boat | 茶舟 |
 | `electric-workboat` | 5.8 m | O’Chaud | オショー |
 | `harbour-ferry` | — | Harbour ferry | 港内フェリー |
+| `sailing-yacht` | — | Sailing yacht | セーリングヨット |
 
 <table>
 <tr>
@@ -261,7 +262,7 @@ A page that shows Gabriella must give this credit.
 import { boundsOf, meshOf, piecesOf } from "@johnmorrisdotca/fune-ships/pieces";
 import { liner } from "@johnmorrisdotca/fune-ships/liners";
 
-console.log(boundsOf(meshOf(piecesOf("bob"))).max); // 28 ships as plain pieces
+console.log(boundsOf(meshOf(piecesOf("bob"))).max); // 29 ships as plain pieces
 console.log(liner("star-of-the-seas", "coarse", ["hung-pool"]).triangles); // a liner, without one of its pools
 ```
 
@@ -275,7 +276,7 @@ A part that is left out makes room for your own.
 | --- | --- |
 | `@johnmorrisdotca/fune-ships` | Ships, facts, sources and credits / 船、データ、出典、クレジット |
 | `@johnmorrisdotca/fune-ships/three` | `loadShip`, for three.js / three.js 用の `loadShip` |
-| `@johnmorrisdotca/fune-ships/pieces` | 28 ships as plain shapes / 単純な形でできた28隻 |
+| `@johnmorrisdotca/fune-ships/pieces` | 29 ships as plain shapes / 単純な形でできた29隻 |
 | `@johnmorrisdotca/fune-ships/liners` | Eleven detailed liners as triangles / 詳しい客船11隻の三角形 |
 | `@johnmorrisdotca/fune-ships/assets/*` | The model files, `.glb` / モデルのファイル（`.glb`） |
 

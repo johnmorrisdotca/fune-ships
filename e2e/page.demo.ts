@@ -23,7 +23,7 @@ test.afterEach(() => {
 test("shows a ship of every kind and keeps the choice in the address", async ({ page }) => {
   await page.goto("/");
   await shows(page, "titanic");
-  for (const [kind, ship, count] of [["cruise", "star-of-the-seas", 12], ["ferry", "gabriella", 2], ["boat", "gondola", 4], ["landing", "ocisly", 9], ["recovery", "bob", 10], ["liner", "titanic", 1]] as const) {
+  for (const [kind, ship, count] of [["cruise", "star-of-the-seas", 12], ["ferry", "gabriella", 2], ["boat", "gondola", 5], ["landing", "ocisly", 9], ["recovery", "bob", 10], ["liner", "titanic", 1]] as const) {
     await page.locator(`#kind [data-value="${kind}"]`).click();
     await expect(page.locator("#cards button:visible")).toHaveCount(count);
     await page.locator(`#cards [data-value="${ship}"]`).click();

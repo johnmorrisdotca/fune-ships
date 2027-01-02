@@ -4,6 +4,8 @@
 
 ### Added
 
+- A cruising yacht with two sails, a recessed cockpit and a working wheel and rudder. / 2枚の帆、低いコックピット、動く舵輪と舵を備えたクルージングヨットを追加しました。
+
 - A gondola, a sampan, a tea boat, an electric workboat and a harbour ferry, each with a full and a light model. The tea boat and harbour ferry are original designs. / ゴンドラ、サンパン、茶舟、電動作業船、港内フェリーを追加しました。どの船にも詳しいモデルと軽いモデルがあります。茶舟と港内フェリーは独自の設計です。
 - The small boats kind (`boat`), with English and Japanese names, descriptions and source notes. / 小型船（`boat`）の種類を追加しました。船の名前、紹介文、出典の説明は英語と日本語で読めます。
 - `waterlineOf(id)` gives the height and hull outline for cutting a hole in the water around each new boat. / `waterlineOf(id)` で、新しい船の周りの水面に穴を開けるための高さと船体の輪郭が得られます。
@@ -16,6 +18,8 @@
 ## [0.2.0] - 2026-12-31
 
 ### Added
+
+- A cruising yacht with two sails, a recessed cockpit and a working wheel and rudder. / 2枚の帆、低いコックピット、動く舵輪と舵を備えたクルージングヨットを追加しました。
 
 - Every ship's note, and the line on what its model is made from, in Japanese: `noteJa` and `drawnFromJa`. / 船ごとの説明と、モデルを何から作ったかの説明に日本語を加えました（`noteJa`、`drawnFromJa`）。
 - A demo with a page for each ship, search and filters, a line-up at one scale, the sources, and code to copy, in English and Japanese, light and dark. / デモを作り直しました。船ごとのページ、検索と絞り込み、同じ縮尺での比較、出典、コピーできるコードがあり、英語と日本語、ライト表示とダーク表示に対応しています。

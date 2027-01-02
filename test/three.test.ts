@@ -1,10 +1,11 @@
 // Ships as three.js gets them, read from the same bytes that the package holds.
 
-import { Box3, type Mesh, type MeshStandardMaterial, Scene, Vector3 } from "three";
+import { Box3, Mesh, MeshStandardMaterial, Raycaster, Scene, Vector3 } from "three";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { seaFor } from "../demo/stage.ts";
 import { modelOf } from "../scripts/models.ts";
 import { packModel } from "../scripts/pack-models.ts";
-import { type Detail, SHIP_IDS, type ShipId, shipOf, waterOf } from "../src/index.ts";
+import { type Detail, isBoatId, SHIP_IDS, type ShipId, shipOf, waterOf } from "../src/index.ts";
 import { assetUrl, loadShip, setAssetBase } from "../src/three.ts";
 
 const asked: string[] = [];
@@ -36,10 +37,28 @@ test.each(SHIP_IDS)("%s comes in at its sourced length, with its bow ahead and i
   const size = ship.bounds.getSize(new Vector3());
   const length = shipOf(id).sizes["Hull length"].value ?? 0;
   expect(size.x).toBeGreaterThan(length * 0.985);
-  expect(size.x).toBeLessThan(length * 1.2);
+  if (length) expect(size.x).toBeLessThan(length * 1.2);
   expect(Math.abs(ship.bounds.min.y)).toBeLessThan(0.5);
   expect(ship.water).toBe(waterOf(id).height);
   expect(new Box3().setFromObject(ship.root)).toEqual(ship.bounds);
+  ship.dispose();
+});
+
+test.each(SHIP_IDS.filter(isBoatId))("%s has water alongside it and none at the centre", (id) => {
+  const sea = new Mesh(seaFor(id), new MeshStandardMaterial());
+  const hits = (z: number) => new Raycaster(new Vector3(0, 2, z), new Vector3(0, -1, 0)).intersectObject(sea).length;
+  expect(hits(0)).toBe(0);
+  expect(hits(4)).toBeGreaterThan(0);
+  expect(hits(-4)).toBeGreaterThan(0);
+  sea.geometry.dispose();
+  sea.material.dispose();
+});
+
+test.each([["gondola", "oar", "boat-cloth"], ["sampan", "scull", "sampan-paint"]] as const)("%s exposes a pivot and a colour to the scene", async (id, name, tint) => {
+  const ship = await loadShip(id, { detail: "far" });
+  const part = ship.root.getObjectByName(name);
+  expect(part?.children.length).toBeGreaterThan(0);
+  expect(materials(ship.root).find((m) => m.name === tint)?.color).toBeDefined();
   ship.dispose();
 });
 

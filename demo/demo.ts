@@ -5,7 +5,7 @@ import { setAssetBase } from "../src/three.ts";
 import { embedCode, importLines, readChoice, type View, writeChoice } from "./code.ts";
 import { filterBar } from "./filters.ts";
 import { type Look, Stage, VIEWS } from "./stage.ts";
-import { BRIEFS_JA, type Language, lengthOf, nameOf, SIZES, WORDS, type Word } from "./words.ts";
+import { BRIEFS_JA, type Language, lengthLabel, lengthOf, nameOf, SIZES, WORDS, type Word } from "./words.ts";
 
 declare const __VERSION__: string;
 declare const familyLanguage: (options: { id: string; words: typeof WORDS; onChange: (lang: Language) => void }) => { lang: Language };
@@ -86,7 +86,7 @@ function credit(ship: Ship): HTMLElement[] {
 function facts(): void {
   const ship = shipOf(choice.ship);
   byId("facts-name").textContent = nameOf(lang, ship);
-  byId("summary").textContent = `${metres(lengthOf(ship))} · ${word(ship.kind)}`;
+  byId("summary").textContent = lengthOf(ship) ? `${lengthLabel(ship, lang)} · ${word(ship.kind)}` : word(ship.kind);
   byId("about").textContent = ship.about[lang === "ja" ? 1 : 0];
   byId("note").textContent = lang === "ja" ? ship.noteJa : ship.note;
   const sizes = Object.entries(ship.sizes).filter(([name]) => name in SIZES);
@@ -167,12 +167,17 @@ function lineup(): void {
   const shown = matches.flatMap(({ id }) => rows.get(id) ?? []);
   byId("to-scale").replaceChildren(...shown);
   // the longest fills the width, so a list of small ships is drawn larger
-  const longest = Math.max(...matches.map(lengthOf), 1);
+  const widths = shown.map((line) => Number(line.querySelector("img")?.style.getPropertyValue("--wide")));
+  const longest = Math.max(...widths, ...matches.map(lengthOf), 1);
+  const ruler = longest >= 100 ? 100 : longest >= 10 ? 10 : 1;
+  const line = byId("lineup");
+  line.style.setProperty("--ruler", String(ruler));
+  line.querySelector(".ruler span")?.replaceChildren(metres(ruler));
   byId("lineup").style.setProperty("--longest", String(longest));
   for (const ship of matches) {
     const line = rows.get(ship.id);
     line?.querySelector("strong")?.replaceChildren(nameOf(lang, ship));
-    line?.querySelector("span")?.replaceChildren(metres(lengthOf(ship)));
+    line?.querySelector("span")?.replaceChildren(lengthLabel(ship, lang));
   }
 }
 

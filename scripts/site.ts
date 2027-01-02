@@ -7,7 +7,7 @@ import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyMore, fami
 import { pageCreditsHtml } from "@johnmorrisdotca/kazoku-ui/page-frame";
 import { build } from "esbuild";
 import { VIEW_NAMES } from "../demo/code.ts";
-import { CREDITS, lengthOf, REPO, SIDE_SCALE, TEXTS, WORDS } from "../demo/words.ts";
+import { CREDITS, lengthLabel, lengthOf, REPO, SIDE_SCALE, TEXTS, WORDS } from "../demo/words.ts";
 import { SHIPS } from "../src/index.ts";
 import { publishThumbnails, thumbnailHead } from "./family-thumbnail.mjs";
 
@@ -27,7 +27,7 @@ publishThumbnails(root, at("site"));
 
 const longestFirst = [...SHIPS].sort((a, b) => lengthOf(b) - lengthOf(a));
 const cards = longestFirst
-  .map((ship) => `<button type="button" data-value="${ship.id}" aria-pressed="false"><img src="pictures/${ship.id}.webp" alt="" width="260" height="150" loading="lazy" /><span class="card-name">${escaped(ship.name)}</span><span class="card-length">${lengthOf(ship)} m</span></button>`)
+  .map((ship) => `<button type="button" data-value="${ship.id}" aria-pressed="false"><img src="pictures/${ship.id}.webp" alt="" width="260" height="150" loading="lazy" /><span class="card-name">${escaped(ship.name)}</span><span class="card-length">${lengthLabel(ship)}</span></button>`)
   .join("");
 const views = VIEW_NAMES.map((view) => `<button type="button" data-value="${view}" aria-pressed="${view === "whole"}" data-say="${view}">${WORDS.en[view]}</button>`).join("");
 /** A picture's size in pixels, from the head of a WebP file. */
@@ -40,7 +40,7 @@ const lineup = longestFirst
   .map((ship) => {
     const file = `pictures/${ship.id}.side.webp`;
     const { width, height } = sizeOf(`demo/${file}`);
-    return `<li data-value="${ship.id}"><img src="${file}" alt="" width="${width}" height="${height}" loading="lazy" style="--wide: ${width / SIDE_SCALE}" /><div><strong>${escaped(ship.name)}</strong> <span>${lengthOf(ship)} m</span></div></li>`;
+    return `<li data-value="${ship.id}"><img src="${file}" alt="" width="${width}" height="${height}" loading="lazy" style="--wide: ${width / SIDE_SCALE}" /><div><strong>${escaped(ship.name)}</strong> <span>${lengthLabel(ship)}</span></div></li>`;
   })
   .join("");
 const more = familyMore({ id: ID });

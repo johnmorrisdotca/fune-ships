@@ -1,6 +1,7 @@
 // The window that shows a ship on the sea. It draws only when something has changed and it can be seen, so at rest it asks nothing of the machine.
-import { ACESFilmicToneMapping, Color, DataTexture, DirectionalLight, Fog, HemisphereLight, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, Vector2, Vector3, WebGLRenderer, type WebGLRenderTarget } from "three";
+import { ACESFilmicToneMapping, type BufferGeometry, Color, DataTexture, DirectionalLight, Fog, HemisphereLight, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, PCFShadowMap, Path, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer, type WebGLRenderTarget } from "three";
 import { Sky } from "three/addons/objects/Sky.js";
+import { isBoatId, type ShipId, waterlineOf } from "../src/index.ts";
 import { loadShip, type ShipModel } from "../src/three.ts";
 import type { Choice, View } from "./code.ts";
 
@@ -27,6 +28,18 @@ export const VIEWS: Readonly<Record<View, Look & { at: readonly [along: number, 
   decks: { yaw: 12, tilt: -32, zoom: 1.6, panX: 0, panY: 0, at: [-0.02, 0.08] },
   above: { yaw: ROUND, tilt: -78, zoom: 1, panX: 0, panY: 0, at: [0, 0] },
 };
+
+// The water is level with the cut through the sides. Its hole follows the hull, including the transom.
+export function seaFor(id: ShipId): BufferGeometry {
+  if (!isBoatId(id)) return new PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2);
+  const edge = 4500;
+  const sea = new Shape([new Vector2(-edge, -edge), new Vector2(edge, -edge), new Vector2(edge, edge), new Vector2(-edge, edge)]);
+  sea.holes.push(new Path(waterlineOf(id).outline.map(([x, z]) => new Vector2(x, -z))));
+  const surface = new ShapeGeometry(sea);
+  const uv = surface.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 9000 + 0.5, uv.getY(i) / 9000 + 0.5);
+  return surface.rotateX(-Math.PI / 2);
+}
 
 /** Small waves for the sea, as a picture of slopes that repeats. */
 function waves(): DataTexture {
@@ -61,7 +74,7 @@ export class Stage {
   private readonly sun = new DirectionalLight("#fff3de", 3.6);
   private readonly fill = new HemisphereLight("#bfdcf2", "#3c5a66", 0.45);
   private readonly water = waves();
-  private readonly sea = new Mesh(new PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: "#0f4a63", roughness: 0.18, metalness: 0.05, normalMap: this.water, normalScale: new Vector2(0.28, 0.28) }));
+  private readonly sea = new Mesh<BufferGeometry, MeshStandardMaterial>(new PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: "#0f4a63", roughness: 0.18, metalness: 0.05, normalMap: this.water, normalScale: new Vector2(0.28, 0.28) }));
   private readonly light: PMREMGenerator;
   private around?: WebGLRenderTarget;
   private shown?: ShipModel;
@@ -190,6 +203,8 @@ export class Stage {
     if (next && !same) {
       this.shown?.dispose();
       this.shown = next;
+      this.sea.geometry.dispose();
+      this.sea.geometry = seaFor(ship);
       next.root.position.y = -next.water;
       this.scene.add(next.root);
       next.root.updateMatrixWorld();

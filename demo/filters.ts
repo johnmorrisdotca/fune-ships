@@ -14,14 +14,14 @@ const choices: Record<Field, Choice[]> = {
   kind: [{ value: "", label: "all", fits: every }, ...KINDS.map((kind) => ({ value: kind, label: kind, fits: (ship: Ship) => ship.kind === kind }))],
   length: [
     { value: "", label: "any", fits: every },
-    { value: "under100", label: "under100", fits: (ship) => lengthOf(ship) < 100 },
+    { value: "under100", label: "under100", fits: (ship) => lengthOf(ship) > 0 && lengthOf(ship) < 100 },
     { value: "100-200", label: "to200", fits: (ship) => lengthOf(ship) >= 100 && lengthOf(ship) <= 200 },
     { value: "over200", label: "over200", fits: (ship) => lengthOf(ship) > 200 },
   ],
 };
 const sorts = ["length", "name"] as const;
 /** The ship on each kind's button. */
-const drawings: Record<string, string> = { "": "titanic", cruise: "star-of-the-seas", liner: "titanic", ferry: "gabriella", landing: "ocisly", recovery: "bob" };
+const drawings: Record<string, string> = { "": "titanic", cruise: "star-of-the-seas", liner: "titanic", ferry: "gabriella", boat: "gondola", landing: "ocisly", recovery: "bob" };
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 const plain = (text: string): string => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();

@@ -8,14 +8,14 @@ export const TEXTS = {
   en: {
     name: "Fune Ships",
     what: "3D ships for three.js, with sourced facts",
-    description: "Large cruise liners, the Titanic, a ferry, rocket landing ships and recovery ships in metres, as 3D models you can put in your own page.",
+    description: "Large cruise liners, the Titanic, ferries, small boats, rocket landing ships and recovery ships in metres, as 3D models you can put in your own page.",
   },
-  ja: { name: "船 Fune Ships", what: "three.js で使える3Dの船", description: "大型クルーズ客船、タイタニック、フェリー、ロケット着地船、回収船を、実寸の3Dモデルにしました。自分のページにも置けます。" },
+  ja: { name: "船 Fune Ships", what: "three.js で使える3Dの船", description: "大型クルーズ客船、タイタニック、フェリー、小型船、ロケット着地船、回収船の3Dモデルです。単位はメートルです。自分のページにも置けます。" },
 };
 
 export const WORDS = {
   en: {
-    pitch: "Cruise liners, the Titanic and rocket landing ships in metres, as 3D models with sourced facts.",
+    pitch: "Cruise liners, the Titanic, small boats and rocket landing ships in metres, with sourced facts.",
     name: "“船” (fune) is Japanese for a ship.",
     nameLink: "About the name",
     lineupTab: "Line-up",
@@ -65,6 +65,7 @@ export const WORDS = {
     cruise: "Cruise ships",
     liner: "Ocean liner",
     ferry: "Ferry",
+    boat: "Small boats",
     landing: "Landing ships",
     recovery: "Recovery ships",
     under100: "Under 100 m",
@@ -75,7 +76,6 @@ export const WORDS = {
     ascending: "Ascending",
     descending: "Descending",
     lineupLede: "All at one scale, the longest first. Each is drawn from its water line up.",
-    ruler: "100 m",
     sourcesLede: "What each model is made from, and where each figure comes from.",
     rule: "All but one of the models are our own work. Gabriella is by FHA_studios, under CC BY 4.0.",
     madeFrom: "Made from",
@@ -85,7 +85,7 @@ export const WORDS = {
     useLede: "Put a ship in your own page.",
   },
   ja: {
-    pitch: "クルーズ客船、タイタニック、ロケット着地船などを、出典のあるデータと一緒に実寸の3Dモデルにしました。",
+    pitch: "クルーズ客船、タイタニック、小型船、ロケット着地船などの3Dモデルと、出典のあるデータ。単位はメートルです。",
     name: "「船」は、水の上を進む乗り物のことです。",
     nameLink: "名前について",
     lineupTab: "並べて比べる",
@@ -135,6 +135,7 @@ export const WORDS = {
     cruise: "クルーズ客船",
     liner: "定期客船",
     ferry: "フェリー",
+    boat: "小型船",
     landing: "着地船",
     recovery: "回収船",
     under100: "100 m 未満",
@@ -145,7 +146,6 @@ export const WORDS = {
     ascending: "昇順",
     descending: "降順",
     lineupLede: "すべて同じ縮尺で、長い順に並べています。水面から上の姿です。",
-    ruler: "100 m",
     sourcesLede: "それぞれのモデルのもとになった資料と、数字の出典です。",
     rule: "1隻を除いて、モデルはすべて独自に作ったものです。ガブリエラは FHA_studios の作品（CC BY 4.0）です。",
     madeFrom: "形のもと",
@@ -164,7 +164,7 @@ export const CREDITS = {
   ja: "モデルはこのパッケージのために作ったものです。ガブリエラ：FHA_studios（CC BY 4.0、改変あり）。",
 };
 
-export const KINDS = ["cruise", "liner", "ferry", "landing", "recovery"] as const satisfies readonly ShipKind[];
+export const KINDS = ["cruise", "liner", "ferry", "boat", "landing", "recovery"] as const satisfies readonly ShipKind[];
 
 /** Pixels for a metre in the side views, demo/pictures/<id>.side.webp. */
 export const SIDE_SCALE = 4;
@@ -200,3 +200,4 @@ export const BRIEFS_JA: Readonly<Record<string, string>> = {
 
 export const nameOf = (language: Language, ship: Ship): string => (language === "ja" ? (ship.nameJa ?? ship.name) : ship.name);
 export const lengthOf = (ship: Ship): number => ship.sizes["Hull length"].value ?? 0;
+export const lengthLabel = (ship: Ship, lang: Language = "en"): string => lengthOf(ship) ? `${lengthOf(ship).toLocaleString(lang)} m` : "—";

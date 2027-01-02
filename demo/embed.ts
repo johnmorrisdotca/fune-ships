@@ -4,7 +4,7 @@ import { shipOf } from "../src/index.ts";
 import { setAssetBase } from "../src/three.ts";
 import { readChoice } from "./code.ts";
 import { type Look, Stage, VIEWS } from "./stage.ts";
-import { lengthOf, nameOf } from "./words.ts";
+import { lengthLabel, nameOf } from "./words.ts";
 
 const choice = readChoice(location.search);
 const lang = (new URLSearchParams(location.search).get("lang") ?? navigator.language).toLowerCase().startsWith("ja") ? "ja" : "en";
@@ -12,7 +12,7 @@ document.documentElement.lang = lang;
 const ship = shipOf(choice.ship);
 const canvas = document.getElementById("scene") as HTMLCanvasElement;
 canvas.setAttribute("aria-label", nameOf(lang, ship));
-(document.getElementById("name") as HTMLElement).textContent = `${nameOf(lang, ship)} ${lengthOf(ship)} m`;
+(document.getElementById("name") as HTMLElement).textContent = `${nameOf(lang, ship)} ${lengthLabel(ship, lang)}`;
 
 setAssetBase(new URL("assets/", document.baseURI).href);
 const stage = new Stage(canvas);

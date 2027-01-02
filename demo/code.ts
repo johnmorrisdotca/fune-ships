@@ -1,5 +1,5 @@
 // What an address asks for, and the code that the page offers to copy.
-import { type Detail, fileOf, hasFar, isShipId, type ShipId, shipOf, waterOf } from "../src/index.ts";
+import { type Detail, fileOf, hasFar, isBoatId, isShipId, type ShipId, shipOf, waterOf } from "../src/index.ts";
 import { type Language, SITE } from "./words.ts";
 
 export const VIEW_NAMES = ["whole", "side", "bow", "stern", "decks", "above"] as const;
@@ -46,7 +46,7 @@ scene.add(ship.root);`;
 
 /** A module that draws the ship on a canvas. `cdn` leaves the file's address to the package itself. */
 function scene({ ship, detail, night }: Choice, cdn = false): string {
-  const long = Math.round(shipOf(ship).sizes["Hull length"].value ?? 100);
+  const long = Math.round(shipOf(ship).sizes["Hull length"].value ?? (isBoatId(ship) ? 16 : 100));
   const options = [detail === "far" ? 'detail: "far"' : "", cdn ? "" : "url", night ? "lights: true" : ""].filter(Boolean).join(", ");
   const file = cdn ? "" : `import url from "${NAME}/assets/${fileOf(ship, detail)}?url"; // Vite; elsewhere, the address you serve the file from\n`;
   return `${file}import { loadShip } from "${NAME}/three";
@@ -55,7 +55,7 @@ import * as THREE from "three";
 ${cdn ? "" : "export "}async function start(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(32, canvas.width / canvas.height, 1, ${long * 10});
+  const camera = new THREE.PerspectiveCamera(32, canvas.width / canvas.height, ${isBoatId(ship) ? 0.1 : 1}, ${long * 10});
   renderer.setSize(canvas.width, canvas.height, false);
   camera.position.set(${Math.round(long * 0.8)}, ${Math.round(long * 0.24)}, ${long}); // metres
   camera.lookAt(0, 0, 0);

@@ -7,7 +7,7 @@
 #result-count, #none { font-size: .88rem; }
 #filter-bar .fam-button { padding-inline: 10px; max-width: 100%; overflow-wrap: anywhere; line-height: 1.25; }
 #filters[aria-expanded="true"] { background: var(--tray); }
-#kind { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+#kind { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 #filter-bar #kind button { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 6px 8px; text-align: left; font-size: .86rem; }
 #kind img { display: block; width: 52px; height: 30px; }
 #kind .choice-count { color: inherit; font-size: .8rem; font-weight: 600; }
@@ -77,7 +77,7 @@ pre code { font-size: inherit; background: none; padding: 0; }
 .lineup li div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: .85rem; }
 .lineup li div span { color: var(--muted); }
 .lineup img { display: block; width: calc(100% * var(--wide) / var(--longest)); height: auto; }
-.ruler { width: calc(100% * 100 / var(--longest)); margin: 0 0 14px; border: solid var(--muted); border-width: 0 1px 1px; color: var(--muted); font-size: .8rem; text-align: center; }
+.ruler { width: calc(100% * var(--ruler, 100) / var(--longest)); margin: 0 0 14px; border: solid var(--muted); border-width: 0 1px 1px; color: var(--muted); font-size: .8rem; text-align: center; }
 
 .sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
 .sources > .fam-panel { margin: 0; }

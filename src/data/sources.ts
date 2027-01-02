@@ -33,6 +33,10 @@ export interface Source {
  * ```
  */
 export const SOURCES = {
+  "dongting-sampan": { title: "Sampan", publisher: "The Mariners’ Museum and Park", url: "https://iscc.marinersmuseum.org/watercraft/sampan/", read: "cited" },
+  "baird-ochaud": { title: "Vessel review: O’Chaud", publisher: "Baird Maritime", url: "https://www.bairdmaritime.com/", read: "cited" },
+  "craftsmanship-gondola": { title: "The gondola", publisher: "Craftsmanship", url: "https://craftsmanship.net/?p=36127", read: "cited" },
+  "venice-gondola": { title: "Gondola Venice", publisher: "In Venice Today", url: "https://www.invenicetoday.com/", read: "cited" },
   "baird-interstellar-return": { title: "Vessel review: Interstellar Return", publisher: "Baird Maritime", url: "https://www.bairdmaritime.com/work-boat-world/other-workboats/vessel-review-interstellar-return-rocket-recovery-barge-to-support-chinas-commercial-spaceflight-sector", date: "2026-12-23", read: "direct" },
   "baird-tianju": { title: "Chinese yard launches self-propelled rocket recovery vessel", publisher: "Baird Maritime", url: "https://www.bairdmaritime.com/work-boat-world/other-workboats/tianju-rocket-recovery-vessel-launch", date: "2026-12-24", read: "direct" },
   "cenap-starship-barge": { title: "Starship Barge identified ahead of Starbase to KSC transports (a copy of NASASpaceflight's article)", publisher: "CENAP", url: "https://www.hjkc.de/_blog/26618-raumfahrt-starship-barge-identified-ahead-of-starbase-to-ksc-transports/", date: "2026-12-24", read: "direct" },

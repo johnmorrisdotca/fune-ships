@@ -10,6 +10,11 @@ const liner = (line: string): string => `${line}のクルーズ客船です。�
 
 /** Each ship's note in Japanese, by its id. */
 export const NOTES_JA: Readonly<Record<string, string>> = {
+  sampan: "比較のために挙げた洞庭湖のサンパンの寸法は6.97メートル、1.40メートル、1.26メートルです。この数値はその舟だけのものです。",
+  "tea-boat": "この茶舟は独自の設計です。船首と船尾の開口部から屋根のある茶室に入れます。",
+  "electric-workboat": "オショーは20キロワットの船外機と20キロワット時の蓄電池を備えています。",
+  "harbour-ferry": "この港内フェリーは独自の設計です。操舵室の左右のドアから両舷の甲板に出られます。",
+  gondola: "左側は右側より24センチ幅が広く、船首の鉄の飾りには前に6本、後ろに1本の歯があります。",
   "icon-of-the-seas": `同じ型の1隻目です。プールが7つ、ウォータースライダーが6本あり、ガラスのドームの下に劇場があります。${EYE}`,
   "star-of-the-seas": `同じ型の2隻目です。長さと幅、スライダーの色のほかは、1隻目と同じように描いています。スライダーの色の並びは、このパッケージで決めたものです。${EYE}`,
   "legend-of-the-seas": `同じ型の3隻目です。長さと幅、スライダーの色のほかは、先の2隻と同じように描いています。スライダーの色の並びは、このパッケージで決めたものです。${EYE}`,
@@ -55,6 +60,11 @@ const NASA = `${GEAR}何がどこにあるかは、NASAの甲板の図面によ�
 
 /** What each model is made from, in Japanese, by the ship's id. */
 export const DRAWN_FROM_JA: Readonly<Record<string, string>> = {
+  sampan: "船体、喫水、編んだ屋根、備品の寸法や形は目で見て決めました。",
+  "tea-boat": "船体、喫水、あずまや、家具の寸法や形は目で見て決めました。",
+  "electric-workboat": "長さ、幅、喫水は紹介記事に合わせました。船体の形、操舵席、積み荷、船外機は目で見て描きました。",
+  "harbour-ferry": "船体、喫水、操舵室、客席の甲板、推進装置の寸法や形は目で見て決めました。",
+  gondola: "長さと左右の幅の差は出典に合わせました。全体の幅、喫水、船体の曲がり方、座席、櫂の形は目で見て決めました。",
   "icon-of-the-seas": ICON,
   "star-of-the-seas": ICON,
   "legend-of-the-seas": ICON,

@@ -3,7 +3,7 @@ import { Box3, type BufferGeometry, Group, type Material, type Mesh, type MeshSt
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MATERIALS } from "./model/materials.ts";
-import { type Detail, fileOf, type ShipId, waterOf } from "./ships.ts";
+import { type Detail, fileOf, isBoatId, type ShipId, waterOf } from "./ships.ts";
 
 /**
  * How a ship is brought in. Every option can be left out.
@@ -125,6 +125,7 @@ export async function loadShip(id: ShipId, { detail = "near", url, lights = fals
     part.castShadow = shadows && !material.transparent;
     part.receiveShadow = shadows;
     if (material.transparent) material.depthWrite = false;
+    if (isBoatId(id)) continue;
     // painted lines lie a few centimetres over what they are painted on, so each material gets a depth of its own
     material.polygonOffset = true;
     material.polygonOffsetUnits = -2 * order;

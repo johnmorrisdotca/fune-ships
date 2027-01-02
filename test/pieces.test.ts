@@ -10,7 +10,7 @@ test.each(PIECE_SHIP_IDS)("%s is as long as its source says and stands on its ke
   const { "Hull length": length, "Hull width": width } = shipOf(id).sizes;
   // gear may stand out over an end, and a deck over a side
   expect(max[0] - min[0]).toBeGreaterThan((length.value ?? 0) * 0.985);
-  expect(max[0] - min[0]).toBeLessThan((length.value ?? 0) * 1.2);
+  if (length.value !== null) expect(max[0] - min[0]).toBeLessThan((length.value ?? 0) * 1.2);
   expect(max[2] - min[2]).toBeGreaterThan((width.value ?? 0) * 0.985);
   expect(Math.abs(min[1])).toBeLessThan(0.1);
   for (const [material, { p, n, i }] of buckets) {

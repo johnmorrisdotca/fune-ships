@@ -1,4 +1,5 @@
 // The catalogue: every ship with its facts, and the files that hold its models.
+import { BOATS } from "./data/boats.ts";
 import { GABRIELLA } from "./data/gabriella.ts";
 import { ICON_CLASS } from "./data/icon.ts";
 import { DRAWN_FROM_JA, NOTES_JA } from "./data/japanese.ts";
@@ -16,7 +17,7 @@ import { JUDGED_WATER } from "./data/water.ts";
  * ```ts
  * import { SHIP_IDS } from "@johnmorrisdotca/fune-ships";
  *
- * console.log(SHIP_IDS.length); // 33
+ * console.log(SHIP_IDS.length); // 38
  * ```
  */
 export const SHIP_IDS = [
@@ -24,6 +25,7 @@ export const SHIP_IDS = [
   "titanic", "gabriella",
   "ocisly", "jrti", "asog", "jrti-2015", "jacklyn", "roi", "linghangzhe", "xingji-guihang", "tianju",
   "bob", "doug", "shannon", "megan", "ms-tree", "ms-chief", "youll-thank-me-later", "liberty-star", "freedom-star", "harvey-stone",
+  "gondola", "sampan", "tea-boat", "electric-workboat", "harbour-ferry",
 ] as const;
 /**
  * The id of a ship.
@@ -37,6 +39,33 @@ export const SHIP_IDS = [
  * ```
  */
 export type ShipId = (typeof SHIP_IDS)[number];
+/**
+ * The boats with a waterline outline and two levels of detail.
+ *
+ * @example
+ * ```ts
+ * import { type BoatId, waterlineOf } from "@johnmorrisdotca/fune-ships";
+ *
+ * const id: BoatId = "sampan";
+ * console.log(waterlineOf(id).height);
+ * ```
+ */
+export type BoatId = (typeof BOATS)[number]["id"];
+
+/**
+ * Whether this ship has a waterline outline.
+ *
+ * @param id - the ship's id
+ * @returns true for the four small boats and the harbour ferry
+ * @example
+ * ```ts
+ * import { isBoatId, SHIP_IDS } from "@johnmorrisdotca/fune-ships";
+ *
+ * console.log(SHIP_IDS.filter(isBoatId));
+ * ```
+ */
+export const isBoatId = (id: ShipId): id is BoatId => BOATS.some((boat) => boat.id === id);
+
 /**
  * One ship of the catalogue: its facts, with its own id.
  *
@@ -66,7 +95,7 @@ export interface Ship extends ShipFacts {
  * for (const { name, sizes } of SHIPS) console.log(name, sizes["Hull length"].value);
  * ```
  */
-export const SHIPS = [...ICON_CLASS, ...LINERS, ...TITANIC, ...GABRIELLA, ...LANDING, ...RECOVERY].map((ship) => ({ ...ship, noteJa: NOTES_JA[ship.id], drawnFromJa: DRAWN_FROM_JA[ship.id] })) as readonly Ship[];
+export const SHIPS = [...ICON_CLASS, ...LINERS, ...TITANIC, ...GABRIELLA, ...LANDING, ...RECOVERY, ...BOATS].map((ship) => ({ ...ship, noteJa: NOTES_JA[ship.id], drawnFromJa: DRAWN_FROM_JA[ship.id] })) as readonly Ship[];
 const BY_ID: ReadonlyMap<string, Ship> = new Map(SHIPS.map((ship) => [ship.id, ship]));
 
 /**
@@ -158,7 +187,7 @@ export type Detail = "near" | "far";
  * console.log(hasFar("titanic"), hasFar("bob")); // true false
  * ```
  */
-export const hasFar = (id: ShipId): boolean => shipOf(id).kind === "liner" || (shipOf(id).kind === "cruise" && id !== "legend-of-the-seas");
+export const hasFar = (id: ShipId): boolean => isBoatId(id) || shipOf(id).kind === "liner" || (shipOf(id).kind === "cruise" && id !== "legend-of-the-seas");
 /**
  * The name of a model's file in the package's `assets`.
  *

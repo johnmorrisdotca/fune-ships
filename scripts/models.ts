@@ -16,5 +16,18 @@ export async function modelOf(id: ShipId, detail: Detail = "near"): Promise<Uint
     TITANIC.make(part);
     return part.glb(TITANIC.title, TITANIC.changes, TITANIC_BITS);
   }
-  return toGlb(meshOf(piecesOf(id as PieceShipId)), MATERIALS, name);
+  const pieces = piecesOf(id as PieceShipId, detail);
+  const fixed = [], moving = new Map<string, { pivot: number[]; pieces: typeof pieces }>();
+  for (const piece of pieces) {
+    if (piece.kind === "lines" || !piece.part) {
+      fixed.push(piece);
+      continue;
+    }
+    const { name, pivot } = piece.part;
+    const group = moving.get(name) ?? { pivot, pieces: [] };
+    group.pieces.push(piece);
+    moving.set(name, group);
+  }
+  const parts = [...moving].map(([name, { pivot, pieces }]) => ({ name, pivot, buckets: meshOf(pieces) }));
+  return toGlb(meshOf(fixed), MATERIALS, name, parts);
 }

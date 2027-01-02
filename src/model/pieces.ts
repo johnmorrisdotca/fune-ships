@@ -34,6 +34,27 @@ export interface Frame {
 }
 
 /**
+ * A moving part's name and its pivot in the ship's coordinates.
+ *
+ * @example
+ * ```ts
+ * import { type MovingPart, piecesOf } from "@johnmorrisdotca/fune-ships/pieces";
+ *
+ * for (const piece of piecesOf("gondola")) {
+ *   if (piece.kind !== "lines" && piece.part) {
+ *     const part: MovingPart = piece.part;
+ *     console.log(part.name, part.pivot);
+ *     break;
+ *   }
+ * }
+ * ```
+ */
+export interface MovingPart {
+  name: string;
+  pivot: Vec3;
+}
+
+/**
  * A body of revolution: `profile` is [radius, y] points going up the outside.
  *
  * @example
@@ -46,6 +67,7 @@ export interface Frame {
  */
 export interface Lathe {
   kind: "lathe";
+  part?: MovingPart;
   material: MaterialName;
   profile: readonly (readonly [number, number])[];
   at?: readonly [number, number];
@@ -79,6 +101,7 @@ export interface Lathe {
  */
 export interface Plate {
   kind: "plate";
+  part?: MovingPart;
   material: MaterialName;
   /** The material of the +w face, when it differs. */
   top?: MaterialName;

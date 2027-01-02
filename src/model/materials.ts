@@ -34,6 +34,23 @@ export interface MaterialSpec {
  * ```
  */
 export const MATERIALS = {
+  "sampan-paint": { color: "#3d716c", metal: 0, rough: 0.65, fill: "hull" },
+  cane: { color: "#bb7d3b", metal: 0, rough: 0.84, fill: "metal" },
+  reed: { color: "#e0b16a", metal: 0, rough: 0.81, fill: "metal" },
+  ivory: { color: "#f5e4bd", metal: 0, rough: 0.42, fill: "white" },
+  "paper-light": { color: "#ffae57", metal: 0, rough: 0.82, fill: "metal", glow: 1.6, glowColor: "#ff7c30" },
+  "tile-roof": { color: "#533739", metal: 0, rough: 0.68, fill: "dark" },
+  "tile-edge": { color: "#765553", metal: 0, rough: 0.6, fill: "dark" },
+  teal: { color: "#184e53", metal: 0.25, rough: 0.43, fill: "hull" },
+  "aqua-light": { color: "#6beddf", metal: 0, rough: 0.4, fill: "metal", glow: 1.35, glowColor: "#74fff0" },
+  "ferry-green": { color: "#20644c", metal: 0.18, rough: 0.41, fill: "hull" },
+  "ferry-yellow": { color: "#e4a938", metal: 0.12, rough: 0.47, fill: "metal" },
+  "port-light": { color: "#ff4a37", metal: 0, rough: 0.24, fill: "metal", glow: 2.8 },
+  "starboard-light": { color: "#44ff99", metal: 0, rough: 0.24, fill: "metal", glow: 2.8 },
+  lacquer: { color: "#17171e", metal: 0.16, rough: 0.34, fill: "dark" },
+  walnut: { color: "#693c28", metal: 0, rough: 0.66, fill: "dark" },
+  teak: { color: "#a76a3e", metal: 0, rough: 0.62, fill: "metal" },
+  "boat-cloth": { color: "#a32135", metal: 0, rough: 0.94, fill: "metal" },
   steel: { color: "#c3c7cb", metal: 1, rough: 0.3, fill: "hull" },
   soot: { color: "#17181a", metal: 0.2, rough: 0.85, fill: "dark" },
   dark: { color: "#1c1d20", metal: 0.4, rough: 0.55, fill: "dark" },

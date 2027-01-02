@@ -3,6 +3,10 @@
 
 /** Metres from the keel to the water, for the ships whose draught no source read here gives. */
 export const JUDGED_WATER: Readonly<Record<string, number>> = {
+  sampan: 0.46,
+  "tea-boat": 0.46,
+  "harbour-ferry": 1.5,
+  gondola: 0.37,
   ocisly: 3,
   jrti: 3,
   asog: 3,

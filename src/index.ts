@@ -2,4 +2,5 @@
 export { CREDITS, type Credit } from "./data/credits.ts";
 export { SOURCES, type Source, type SourceId } from "./data/sources.ts";
 export type { Figure, ShipFacts, ShipKind, Words } from "./data/types.ts";
-export { type Detail, fileOf, hasFar, isShipId, SHIP_IDS, SHIPS, type Ship, type ShipId, shipOf, shipsOf, waterOf } from "./ships.ts";
+export { waterlineOf } from "./model/boats.ts";
+export { type BoatId, isBoatId, type Detail, fileOf, hasFar, isShipId, SHIP_IDS, SHIPS, type Ship, type ShipId, shipOf, shipsOf, waterOf } from "./ships.ts";

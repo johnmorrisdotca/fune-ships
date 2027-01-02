@@ -23,7 +23,7 @@ export interface Figure<T = number> {
 }
 
 /**
- * What a ship is for: `landing`, a rocket stage lands on it; `recovery`, it catches, fetches or carries spacecraft; `cruise`, a cruise ship; `liner`, an ocean liner; `ferry`, a car ferry.
+ * What a ship is for: `landing`, a rocket stage lands on it; `recovery`, it catches, fetches or carries spacecraft; `cruise`, a cruise ship; `liner`, an ocean liner; `ferry`, a passenger or car ferry; `boat`, a small working boat.
  *
  * @example
  * ```ts
@@ -33,7 +33,7 @@ export interface Figure<T = number> {
  * console.log(shipsOf(kind).length); // 9
  * ```
  */
-export type ShipKind = "landing" | "recovery" | "cruise" | "liner" | "ferry";
+export type ShipKind = "landing" | "recovery" | "cruise" | "liner" | "ferry" | "boat";
 /**
  * A text in English and in Japanese.
  *

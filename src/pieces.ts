@@ -1,4 +1,6 @@
 // The ships that are built from simple pieces, as plain data, for a page that draws or puts them together itself. No three.js. @johnmorrisdotca/uchusen-rockets takes its landing ships from here.
+import { boatPieces } from "./model/boats.ts";
+import { type Detail, isBoatId } from "./ships.ts";
 import { BOOSTER_SHIPS, boosterShip } from "./model/boosterships.ts";
 import { LINGHANGZHE, linghangzhe, XINGJI, xingjiGuihang } from "./model/chinaships.ts";
 import { COVERED_BARGE, coveredBarge } from "./model/coveredbarge.ts";
@@ -20,7 +22,7 @@ export { MATERIALS, type MaterialName, type MaterialSpec } from "./model/materia
 export { type Bucket, type Buckets, boundsOf, meshOf } from "./model/mesh.ts";
 export { NET_SHIPS, netShip } from "./model/netship.ts";
 export { NEUTRON_BARGE, neutronBarge } from "./model/neutronbarge.ts";
-export type { Frame, Lathe, Lines, Piece, Plate, Vec3 } from "./model/pieces.ts";
+export type { Frame, Lathe, Lines, MovingPart, Piece, Plate, Vec3 } from "./model/pieces.ts";
 export { CAPSULE_SHIPS, CAPSULE_TOP, capsuleShip, NEST, TWINS, twin } from "./model/recoveryship.ts";
 export { TIANJU, tianju } from "./model/tianju.ts";
 export { TITANIC_SIZE, TITANIC_TOP, TITANIC_WIDEST, titanic } from "./model/titanic.ts";
@@ -49,7 +51,8 @@ const PIECES = {
   "star-of-the-seas": () => cruiseShip("star-of-the-seas"),
   "legend-of-the-seas": () => cruiseShip("legend-of-the-seas"),
   titanic,
-} as const satisfies Readonly<Record<string, () => Piece[]>>;
+  ...boatPieces,
+} as const satisfies Readonly<Record<string, (detail?: Detail) => Piece[]>>;
 /**
  * The id of a ship that is built from pieces.
  *
@@ -69,7 +72,7 @@ export type PieceShipId = keyof typeof PIECES;
  * ```ts
  * import { PIECE_SHIP_IDS } from "@johnmorrisdotca/fune-ships/pieces";
  *
- * console.log(PIECE_SHIP_IDS.length); // 23
+ * console.log(PIECE_SHIP_IDS.length); // 28
  * ```
  */
 export const PIECE_SHIP_IDS = Object.keys(PIECES) as PieceShipId[];
@@ -78,6 +81,7 @@ export const PIECE_SHIP_IDS = Object.keys(PIECES) as PieceShipId[];
  * One ship as pieces: metres, the keel at y = 0, the bow towards +x and starboard towards +z.
  *
  * @param id - the ship's id
+ * @param detail - for the small boats, near or far
  * @returns the pieces
  * @example
  * ```ts
@@ -87,4 +91,4 @@ export const PIECE_SHIP_IDS = Object.keys(PIECES) as PieceShipId[];
  * console.log(triangles);
  * ```
  */
-export const piecesOf = (id: PieceShipId): Piece[] => PIECES[id]();
+export const piecesOf = (id: PieceShipId, detail: Detail = "near"): Piece[] => isBoatId(id) ? boatPieces[id](detail) : PIECES[id]();

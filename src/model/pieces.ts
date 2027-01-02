@@ -52,6 +52,8 @@ export interface Frame {
 export interface MovingPart {
   name: string;
   pivot: Vec3;
+  /** The enclosing moving part, when this pivot travels with it. */
+  parent?: string;
 }
 
 /**

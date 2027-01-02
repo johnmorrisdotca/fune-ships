@@ -40,10 +40,10 @@ function weld(p: readonly number[], n: readonly number[], i: readonly number[], 
   return { points, normals, corners };
 }
 
-export function toGlb<Name extends string>(buckets: Buckets<Name>, looks: Readonly<Record<Name, Look>>, name: string, parts: readonly { name: string; pivot: number[]; buckets: Buckets<Name> }[] = []): Uint8Array {
+export function toGlb<Name extends string>(buckets: Buckets<Name>, looks: Readonly<Record<Name, Look>>, name: string, parts: readonly { name: string; pivot: number[]; parent?: string; buckets: Buckets<Name> }[] = []): Uint8Array {
   const lo = [Infinity, Infinity, Infinity];
   const hi = [-Infinity, -Infinity, -Infinity];
-  const groups = [{ name, pivot: [0, 0, 0], buckets }, ...parts];
+  const groups = [{ name, pivot: [0, 0, 0], buckets, parent: undefined }, ...parts];
   for (const group of groups) for (const { p } of group.buckets.values())
     for (const [k, v] of p.entries()) {
       if (!Number.isFinite(v)) throw new Error(`${name}: a point is not a number`);
@@ -67,6 +67,7 @@ export function toGlb<Name extends string>(buckets: Buckets<Name>, looks: Readon
   };
   const bytes = (array: Int16Array | Int8Array | Uint16Array | Uint32Array) => new Uint8Array(array.buffer as ArrayBuffer);
   const roots: number[] = [];
+  const pivots = new Map<string, { pivot: number[]; children: number[] }>();
   for (const group of groups) {
     const primitives: object[] = [];
     for (const [material, { p, n, i }] of group.buckets) {
@@ -99,11 +100,18 @@ export function toGlb<Name extends string>(buckets: Buckets<Name>, looks: Readon
       primitives.push({ attributes: { POSITION: accessors.length - 3, NORMAL: accessors.length - 2 }, indices: accessors.length - 1, material: materialIds.get(material) });
       }
     meshes.push({ name: group.name, primitives });
-    roots.push(nodes.length);
     const scale = [half, half, half];
-    if (group === groups[0]) nodes.push({ name, mesh: 0, translation: mid, scale });
-    else {
-      nodes.push({ name: group.name, translation: group.pivot, children: [nodes.length + 1] });
+    if (group === groups[0]) {
+      roots.push(nodes.length);
+      nodes.push({ name, mesh: 0, translation: mid, scale });
+    } else {
+      const parent = group.parent ? pivots.get(group.parent) : undefined;
+      if (group.parent && !parent) throw Error(`Missing parent ${group.parent} for ${group.name}`);
+      (parent?.children ?? roots).push(nodes.length);
+      const children = [nodes.length + 1];
+      pivots.set(group.name, { pivot: group.pivot, children });
+      const translation = group.pivot.map((v, i) => v - (parent?.pivot[i] ?? 0));
+      nodes.push({ name: group.name, translation, children });
       nodes.push({ mesh: meshes.length - 1, translation: mid.map((v, i) => v - group.pivot[i]), scale });
     }
   }

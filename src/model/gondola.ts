@@ -53,29 +53,43 @@ function iron(pieces: Piece[], fine: boolean) {
 }
 
 function rowing(pieces: Piece[], fine: boolean) {
+  // The oar swings 25° either way about y before the blade approaches the aft deck.
   const pivot: Vec3 = [-3.16, 1.39, 0.49];
-  const fork = (x: number, y: number, r: number, depth = 0.06): Vec3[] => [
-    [x - r, y, 0.49 - depth], [x + r, y, 0.49 - depth], [x + r, y, 0.49 + depth], [x - r, y, 0.49 + depth],
+  const fork = (x: number, y: number, z: number, width: number, depth: number): Vec3[] => [
+    [x - width, y, z - depth], [x + width, y, z - depth],
+    [x + width, y, z + depth], [x - width, y, z + depth],
   ];
   pieces.push(sweep("teak", [
-    fork(-3.12, 0.79, 0.066), fork(-3.12, 1.08, 0.056), fork(-3.19, 1.23, 0.08),
-    fork(-3.16, 1.31, 0.14, 0.065), fork(-3.16, 1.35, 0.12, 0.065),
+    fork(-3.12, 0.79, 0.49, 0.066, 0.06), fork(-3.12, 1.08, 0.49, 0.056, 0.06),
+    fork(-3.16, 1.21, 0.49, 0.073, 0.19), fork(-3.16, 1.25, 0.49, 0.073, 0.2),
   ]));
   for (const side of sides) {
     pieces.push(sweep("teak", [
-      fork(-3.16 + side * 0.081, 1.34, 0.043),
-      fork(-3.16 + side * 0.097, 1.405, 0.045),
-      fork(-3.16 + side * 0.13, 1.47, 0.036),
-      fork(-3.16 + side * 0.111, 1.52, 0.024),
+      fork(-3.16, 1.24, 0.49 + side * 0.165, 0.06, 0.037),
+      fork(-3.16, 1.37, 0.49 + side * 0.19, 0.059, 0.043),
+      fork(-3.16, 1.47, 0.49 + side * 0.205, 0.054, 0.037),
+      fork(-3.16, 1.52, 0.49 + side * 0.19, 0.04, 0.027),
     ]));
   }
   const point = (t: number): Vec3 => [pivot[0] - t, pivot[1] - t * 0.45, pivot[2] + t * 0.47];
+  const shaft = strut("teak", point(-1.02), point(1.62), 0.053, 0.052);
+  const collar = strut("gold-foil", point(-0.048), point(0.049), 0.057, 0.056);
   const oar = [
-    strut("teak", point(-1.02), point(1.62), 0.053, 0.052),
+    shaft,
     strut("walnut", point(-1.23), point(-1.02), 0.04, 0.04),
     strut("teak", point(1.62), point(2.49), 0.19, 0.035),
   ];
-  if (fine) oar.push(strut("gold-foil", point(-0.048), point(0.049), 0.057, 0.056));
+  if (fine) oar.push(collar);
+  // The downhill edge of the crown meets the collar or bare shaft as the oar turns.
+  const { frame, thickness } = fine ? collar : shaft;
+  const slope = Math.abs(frame.u[1]) / Math.hypot(frame.u[0], frame.u[2]);
+  // Keep the leading edge clear after the two meshes are rounded to the GLB grid.
+  const crown = fine ? 0.00405 : 0.00516;
+  const top = pivot[1] - thickness / (2 * Math.abs(frame.w[1])) - crown * slope;
+  pieces.push({
+    kind: "lathe", material: "teak", at: [pivot[0], pivot[2]], segs: 40,
+    profile: [[0, 1.242], [0.041, 1.242], [0.041, 1.322], [crown, top], [0, top]],
+  });
   pieces.push(...moving("oar", pivot, oar));
 }
 
@@ -117,14 +131,35 @@ export function gondola(detail: Detail = "near"): Piece[] {
     }
   }
 
-  for (let i = -2; i <= 2; i++) {
-    parts.push(box(i % 2 ? "walnut" : "teak", [0, 0.126, -0.05 + i * 0.113], [4.45, 0.047, 0.109]));
+  const floor = 0.27;
+  for (let i = -3; i <= 3; i++) {
+    parts.push(box(i % 2 ? "walnut" : "teak", [0, floor - 0.0235, -0.105 + i * 0.112], [4.45, 0.047, 0.111]));
   }
   for (const x of [-1.95, -1.15, -0.35, 0.45, 1.25, 2.05]) {
-    parts.push(box("walnut", [x, 0.07, -0.05], [0.055, 0.077, 0.54]));
+    const section = (at: number): Vec3[] => {
+      const i = inner.findIndex(ring => ring[0][0] > at);
+      const a = inner[i - 1], b = inner[i];
+      const edge = (j: number) => {
+        // Follow the diagonal of the inner planking at the height of the bevel.
+        const cut = (p: Vec3, q: Vec3) => {
+          const f = (0.19 - p[1]) / (q[1] - p[1]);
+          return [p[0] + f * (q[0] - p[0]), p[2] + f * (q[2] - p[2])];
+        };
+        const middle = cut(a[j], b[j + 1]);
+        const end = at < middle[0] ? cut(a[j], a[j + 1]) : cut(b[j], b[j + 1]);
+        const z = middle[1] + (at - middle[0]) * (end[1] - middle[1]) / (end[0] - middle[0]);
+        return z - Math.sign(z) * 0.0004;
+      };
+      const port = edge(4), starboard = edge(8);
+      return [
+        [at, 0.19, port], [at, 0.085, -0.26], [at, 0.085, 0.1],
+        [at, 0.19, starboard], [at, floor - 0.047, starboard], [at, floor - 0.047, port],
+      ];
+    };
+    parts.push(sweep("walnut", [section(x - 0.0275), section(x + 0.0275)]));
   }
   for (const z of [-0.37, 0.21]) {
-    parts.push(box("lacquer", [-1.26, 0.33, z], [0.36, 0.37, 0.07]));
+    parts.push(box("lacquer", [-1.26, 0.375, z], [0.36, 0.21, 0.07]));
   }
   parts.push(
     box("lacquer", [-1.26, 0.517, -0.08], [0.52, 0.06, 0.98]),
@@ -137,10 +172,10 @@ export function gondola(detail: Detail = "near"): Piece[] {
     parts.push(box("lacquer", [-1.26, 0.705, z], [0.43, 0.045, 0.065]));
     parts.push(box("lacquer", [-1.09, 0.626, z], [0.046, 0.15, 0.046]));
   }
-  for (const z of [-0.26, 0.15]) {
+  for (const z of [-0.26, 0.13]) {
     parts.push(box("boat-cloth", [0.4, 0.545, z], [0.355, 0.062, 0.35]));
     for (const x of [0.265, 0.535]) for (const dz of [-0.125, 0.125]) {
-      parts.push(box("lacquer", [x, 0.334, z + dz], [0.037, 0.37, 0.037]));
+      parts.push(box("lacquer", [x, 0.393, z + dz], [0.037, 0.246, 0.037]));
     }
   }
   if (fine) {

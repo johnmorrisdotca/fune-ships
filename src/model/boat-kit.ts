@@ -50,7 +50,7 @@ export function round(material: MaterialName, [x, y, z]: Vec3, radius: number, h
   return { kind: "lathe", material, at: [x, z], segs, profile: [[0, low], [radius, low], [radius, high], [0, high]] };
 }
 
-export function moving(name: string, pivot: Vec3, pieces: (Plate | Lathe)[]): Piece[] {
-  const part: MovingPart = { name, pivot };
+export function moving(name: string, pivot: Vec3, pieces: (Plate | Lathe)[], parent?: string): Piece[] {
+  const part: MovingPart = { name, pivot, parent };
   return pieces.map((piece) => ({ ...piece, part }));
 }

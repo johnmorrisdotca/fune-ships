@@ -2,7 +2,7 @@ import { JUDGED_WATER } from "../data/water.ts";
 import type { Detail } from "../ships.ts";
 import { box, moving, round, sides, sweep } from "./boat-kit.ts";
 import { loft, type Station } from "./hull.ts";
-import { type Piece, strut, type Vec3 } from "./pieces.ts";
+import { type Lathe, type Piece, type Plate, strut, type Vec3 } from "./pieces.ts";
 import { propeller, shaft } from "./propeller.ts";
 
 const deck = 3.62, roof = deck + 2.93;
@@ -83,21 +83,28 @@ function wheelhouse(parts: Piece[], fine: boolean) {
   );
   for (const side of sides) {
     const z = side * 1.49;
-    for (const x of [3.32, 4.32, 5.39]) parts.push(box("ferry-yellow", [x, deck + 1.075, z], [0.091, 2.167, 0.098]));
+    for (const x of [3.32, 4.38, 5.39]) parts.push(box("ferry-yellow", [x, deck + 1.075, z], [0.091, 2.167, 0.098]));
     parts.push(
       box("ferry-green", [4.85, deck + 0.5, z], [1.06, 1.015, 0.089]),
       box("glass-clear", [4.85, deck + 1.56, z], [1.04, 1.15, 0.034]),
       box("glass-clear", [3.32, deck + 1.57, side * 1.01], [0.033, 1.13, 0.978]),
       box("ferry-green", [3.32, deck + 0.5, side * 1.01], [0.09, 1.016, 1.028]),
     );
-    const hinge: Vec3 = [4.27, deck + 0.05, z];
-    const door = [
-      box("ferry-green", [3.82, deck + 0.58, z], [0.886, 1.12, 0.073]),
+    const hinge: Vec3 = [4.24, deck + 0.05, side * 1.53];
+    const door: (Plate | Lathe)[] = [
+      box("ferry-green", [3.82, deck + 0.58, z], [0.84, 1.12, 0.073]),
       box("glass-clear", [3.82, deck + 1.565, z], [0.825, 0.89, 0.031]),
-      box("ferry-yellow", [3.82, deck + 2.01, z], [0.886, 0.084, 0.074]),
+      box("ferry-yellow", [3.82, deck + 2.01, z], [0.84, 0.084, 0.074]),
       box("gold-foil", [3.49, deck + 0.98, z], [0.112, 0.044, 0.16]),
     ];
-    for (const x of [3.395, 4.245]) door.push(box("ferry-yellow", [x, deck + 1.56, z], [0.052, 0.93, 0.069]));
+    for (const x of [3.42, 4.22]) door.push(box("ferry-yellow", [x, deck + 1.56, z], [0.052, 0.93, 0.069]));
+    for (const y of [deck + 0.34, deck + 1.92]) {
+      parts.push(box("gold-foil", [4.31, y + 0.048, side * 1.56], [0.177, 0.037, 0.046]));
+      door.push(
+        box("gold-foil", [4.21, y, side * 1.52], [0.087, 0.046, 0.044]),
+        round("gold-foil", [hinge[0], y + 0.012, hinge[2]], 0.021, 0.034, 8),
+      );
+    }
     parts.push(...moving(side < 0 ? "port-door" : "starboard-door", hinge, door));
   }
   const pivot: Vec3 = [4.51, deck + 1.02, 0];
@@ -144,7 +151,7 @@ function canopy(parts: Piece[], fine: boolean) {
 
 function rails(parts: Piece[]) {
   for (const side of sides) {
-    for (const run of [[[-7.4, 2.02], [-6.4, 2.35], [-5.5, 2.45]], [[4.1, 2.34], [5.2, 2.04], [6.4, 1.48], [7.4, 0.75], [7.9, 0]]]) {
+    for (const run of [[[-7.4, 2.02], [-6.4, 2.35], [-5.5, 2.45]], [[5.2, 2.04], [6.4, 1.48], [7.4, 0.75], [7.9, 0]]]) {
       for (const [i, [x, width]] of run.entries()) {
         if (width || side === 1) parts.push(round("frame-steel", [x, deck + 0.49, side * width], 0.041, 0.99, 8));
         if (i) {

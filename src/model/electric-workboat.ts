@@ -49,7 +49,7 @@ function helm(parts: Piece[], fine: boolean) {
       box("ivory", [0.92, deck + 1.475, z], [0.048, 0.963, 0.054]),
       box("aqua-light", [0.91, top - 0.068, side * 1.05], [2.13, 0.048, 0.055]),
       box("teal", [0.47, deck + 0.47, z], [0.89, 0.08, 0.074]),
-      box("teal", [0.91, deck + 0.28, z], [0.06, 0.48, 0.062]),
+      box("teal", [0.91, deck + 0.255, z], [0.06, 0.53, 0.062]),
     );
     if (fine) parts.push(box("aqua-light", [0.05, deck + 1.68, side * 0.916], [0.084, 0.17, 0.067]));
   }
@@ -66,6 +66,7 @@ function helm(parts: Piece[], fine: boolean) {
 }
 
 function outboard(parts: Piece[], fine: boolean) {
+  // Steer about y up to 35° either way to clear the transom. The propeller spins about local x.
   const pivot: Vec3 = [-2.96, deck + 0.18, 0];
   parts.push(
     box("steel", [-2.89, deck + 0.06, 0], [0.21, 0.32, 0.48]),
@@ -78,9 +79,9 @@ function outboard(parts: Piece[], fine: boolean) {
     box("frame-steel", [-3.14, 0.61, 0], [0.19, 0.87, 0.17]),
     box("steel", [-3.21, 0.427, 0], [0.375, 0.038, 0.306]),
     shaft("teal", [-3.2, 0.197, 0], 0.32, 0.085),
-    ...propeller([-3.39, 0.197, 0], 0.183, fine),
   ];
-  parts.push(...moving("motor", pivot, motor));
+  const hub: Vec3 = [-3.39, 0.197, 0];
+  parts.push(...moving("motor", pivot, motor), ...moving("propeller", hub, propeller(hub, 0.183, fine), "motor"));
 }
 
 export function workboat(detail: Detail = "near"): Piece[] {

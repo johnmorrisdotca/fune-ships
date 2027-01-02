@@ -68,7 +68,7 @@ test.each(boats)("%s has two clean models with the same pivots", async (id) => {
     expect(parts).toEqual(pivots);
     for (const [name, pivot] of parts) {
       const node = doc.getRoot().listNodes().find((n) => n.getName() === name);
-      expect(node?.getTranslation()).toEqual(pivot);
+      expect(key(node?.getWorldTranslation() ?? [])).toEqual(key(pivot));
       expect(node?.listChildren()[0].getMesh()).toBeTruthy();
     }
   }

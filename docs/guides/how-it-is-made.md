@@ -66,7 +66,9 @@ If the boat moves, move the hole with it. The outline follows the hull, so the o
 
 ## Moving parts and colours
 
-Use `boat.root.getObjectByName("oar")` to find the gondola's oar. Each part turns about its own pivot. The sampan has `scull`, the workboat has `motor` and `helm`, and the ferry has `helm`, `propeller`, `rudder`, `port-door` and `starboard-door`. Turn the doors and rudder about y and the propeller about x.
+Use `boat.root.getObjectByName("oar")` to find the gondola's oar. Each part turns about its own pivot. Both the workboat and the ferry have `helm` and `propeller`. Turn the ferry’s `rudder` about y and its propeller about x.
+
+Turn the gondola’s `oar` and the sampan’s `scull` about y up to 25° either way. Steer the workboat’s `motor` about y up to 35° either way. Its `propeller` turns about local x and follows the motor as it steers. Open the ferry’s `port-door` to +90° and `starboard-door` to −90° about y.
 
 To tint the gondola's seat or the sampan's hull, find the material named `boat-cloth` or `sampan-paint` on the meshes of the loaded boat and set its colour.
 

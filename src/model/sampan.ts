@@ -63,6 +63,7 @@ function roof(parts: Piece[], fine: boolean) {
 }
 
 function scull(parts: Piece[]) {
+  // Keep the scull within 25° either way about y to clear the stern rail.
   const pivot: Vec3 = [-4.54, 1.62, -0.31];
   parts.push(
     box("walnut", [-4.54, 1.33, -0.31], [0.14, 0.53, 0.14]),

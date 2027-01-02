@@ -66,7 +66,9 @@ scene.add(root, water);
 
 ## 動く部品と色
 
-`boat.root.getObjectByName("oar")` でゴンドラの櫂を探せます。各部品はそれぞれの回転中心を軸に動きます。サンパンには `scull`、作業船には `motor` と `helm`、フェリーには `helm`、`propeller`、`rudder`、`port-door`、`starboard-door` があります。ドアと舵はy軸、プロペラはx軸の周りに回します。
+`boat.root.getObjectByName("oar")` でゴンドラの櫂を探せます。各部品はそれぞれの回転中心を軸に動きます。作業船とフェリーには `helm` と `propeller` があります。フェリーの舵（`rudder`）はy軸、プロペラはx軸の周りに回します。
+
+ゴンドラの櫂（`oar`）とサンパンの櫓（`scull`）は、y軸の周りに左右それぞれ25度まで回せます。作業船の船外機（`motor`）は、y軸の周りに左右それぞれ35度まで回せます。プロペラ（`propeller`）は船外機の向きに合わせて、船外機のx軸の周りに回ります。フェリーの左舷のドア（`port-door`）はy軸の周りに+90度、右舷のドア（`starboard-door`）は−90度まで開きます。
 
 ゴンドラの座席やサンパンの船体の色を変えるには、読み込んだ船のメッシュから `boat-cloth` または `sampan-paint` という名前の材質を探して、色を設定します。
 
